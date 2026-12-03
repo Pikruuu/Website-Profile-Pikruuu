@@ -47,10 +47,10 @@ const ALLOWED_IMAGE_TYPES = [
 ] as const;
 
 const fieldClass =
-    "w-full border border-hitam/25 bg-putih px-3 py-2.5 font-body text-sm text-hitam outline-none transition-colors placeholder:text-abu/60 focus:border-aksen";
+    "w-full border border-line bg-surface px-3 py-2.5 font-body text-sm text-hitam outline-none transition-colors placeholder:text-muted/60 focus:border-lime-600";
 const labelClass =
-    "font-body text-[10px] uppercase tracking-[0.18em] text-abu";
-const hintClass = "font-body text-[10px] leading-relaxed text-abu";
+    "font-body text-[10px] uppercase tracking-[0.18em] text-muted";
+const hintClass = "font-body text-[10px] leading-relaxed text-muted";
 
 export default function ProjectForm({
     mode,
@@ -233,20 +233,20 @@ export default function ProjectForm({
 
     return (
         <div className="mx-auto w-full max-w-4xl">
-            <div className="mb-6 flex flex-col gap-3 border-b border-hitam/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-6 flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <Link
                         href="/admin"
-                        className="inline-flex min-h-9 items-center justify-center gap-2 border border-hitam bg-hitam px-4 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen"
+                        className="inline-flex min-h-9 items-center justify-center gap-2 border border-hitam bg-hitam px-4 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime"
                     >
                         <span aria-hidden="true">←</span> Dashboard
                     </Link>
                     <h1 className="mt-3 font-display text-2xl leading-tight sm:text-3xl">
                         {mode === "edit" ? "Edit Project" : "Add Project"}
-                        <span className="text-aksen">.</span>
+                        <span className="text-lime-600">.</span>
                     </h1>
                 </div>
-                <p className="max-w-md font-body text-[13px] leading-relaxed text-abu">
+                <p className="max-w-md font-body text-[13px] leading-relaxed text-muted">
                     {mode === "edit"
                         ? "Update the project details. The old image is automatically replaced if you upload a new one."
                         : "Fill in the new project details. The image is optional and can be added later."}
@@ -255,7 +255,7 @@ export default function ProjectForm({
 
             <form
                 action={formAction}
-                className="border border-hitam/20 bg-putih p-5 sm:p-7"
+                className="rounded-[24px] border border-line bg-surface p-5 shadow-sm sm:p-7"
             >
                 {project ? (
                     <input type="hidden" name="id" value={project.id} />
@@ -274,7 +274,7 @@ export default function ProjectForm({
                             placeholder="Project name"
                         />
                         {firstFieldError("title") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("title")}
                             </span>
                         ) : null}
@@ -298,7 +298,7 @@ export default function ProjectForm({
                             lowercase letters, numbers, and hyphens.
                         </span>
                         {firstFieldError("slug") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("slug")}
                             </span>
                         ) : null}
@@ -333,7 +333,7 @@ export default function ProjectForm({
                             </optgroup>
                         </select>
                         {firstFieldError("category") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("category")}
                             </span>
                         ) : null}
@@ -363,7 +363,7 @@ export default function ProjectForm({
                             or dummy/personal project.
                         </span>
                         {firstFieldError("project_type") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("project_type")}
                             </span>
                         ) : null}
@@ -379,7 +379,7 @@ export default function ProjectForm({
                             required
                         />
                         {firstFieldError("start_date") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("start_date")}
                             </span>
                         ) : null}
@@ -397,31 +397,31 @@ export default function ProjectForm({
                             Leave empty if the project is still ongoing.
                         </span>
                         {firstFieldError("end_date") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("end_date")}
                             </span>
                         ) : null}
                     </label>
 
-                    <label className="flex items-center gap-3 border border-hitam/15 px-3 py-3">
+                    <label className="flex items-center gap-3 border border-line px-3 py-3">
                         <input
                             type="checkbox"
                             name="featured"
                             defaultChecked={project?.featured ?? false}
-                            className="h-4 w-4 accent-aksen"
+                            className="h-4 w-4 accent-lime-600"
                         />
                         <span>
                             <span className="block font-body text-[11px] uppercase tracking-[0.14em]">
                                 Featured
                             </span>
-                            <span className="mt-1 block font-body text-[11px] text-abu">
+                            <span className="mt-1 block font-body text-[11px] text-muted">
                                 Mark as a featured project.
                             </span>
                         </span>
                     </label>
 
                     {usesTechStack(category) ? (
-                        <div className="flex flex-col gap-4 border border-hitam/15 bg-white/30 p-4 sm:col-span-2">
+                        <div className="flex flex-col gap-4 border border-line bg-lime/5 p-4 sm:col-span-2">
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                 <div>
                                     <span className={labelClass}>
@@ -432,7 +432,7 @@ export default function ProjectForm({
                                         ones already used by other projects.
                                     </p>
                                 </div>
-                                <span className="font-body text-[10px] uppercase tracking-[0.14em] text-abu">
+                                <span className="font-body text-[10px] uppercase tracking-[0.14em] text-muted">
                                     {techStack.length}/20
                                 </span>
                             </div>
@@ -442,7 +442,7 @@ export default function ProjectForm({
                                     {techStack.map((technology) => (
                                         <li
                                             key={technology}
-                                            className="flex items-center gap-2 border border-hitam/20 bg-putih px-3 py-1.5"
+                                            className="flex items-center gap-2 border border-line bg-surface px-3 py-1.5"
                                         >
                                             <span className="font-body text-[10px] uppercase tracking-[0.12em]">
                                                 {technology}
@@ -455,7 +455,7 @@ export default function ProjectForm({
                                                     )
                                                 }
                                                 aria-label={`Delete ${technology}`}
-                                                className="flex h-4 w-4 items-center justify-center text-sm leading-none text-abu transition-colors hover:text-aksen"
+                                                className="flex h-4 w-4 items-center justify-center text-sm leading-none text-muted transition-colors hover:text-lime-600"
                                             >
                                                 ×
                                             </button>
@@ -463,7 +463,7 @@ export default function ProjectForm({
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="border border-dashed border-hitam/25 px-4 py-5 text-center font-body text-[11px] leading-relaxed text-abu">
+                                <p className="border border-dashed border-line px-4 py-5 text-center font-body text-[11px] leading-relaxed text-muted">
                                     No technologies selected yet.
                                 </p>
                             )}
@@ -509,7 +509,7 @@ export default function ProjectForm({
                                             techStack.length >= 20 ||
                                             technologyInput.trim().length === 0
                                         }
-                                        className="inline-flex min-h-9 shrink-0 items-center justify-center border border-hitam/25 px-3 py-2 font-body text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-aksen hover:bg-aksen hover:text-putih disabled:cursor-not-allowed disabled:opacity-40"
+                                        className="inline-flex min-h-9 shrink-0 items-center justify-center border border-line px-3 py-2 font-body text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-lime-600 hover:bg-lime hover:text-obsidian disabled:cursor-not-allowed disabled:opacity-40"
                                     >
                                         Add
                                     </button>
@@ -525,7 +525,7 @@ export default function ProjectForm({
                                     )}
                                 </datalist>
                                 {technologyError ? (
-                                    <span className="font-body text-[11px] text-aksen">
+                                    <span className="font-body text-[11px] text-lime-600">
                                         {technologyError}
                                     </span>
                                 ) : null}
@@ -543,7 +543,7 @@ export default function ProjectForm({
                             />
 
                             {firstFieldError("tech_stack") ? (
-                                <span className="font-body text-[11px] text-aksen">
+                                <span className="font-body text-[11px] text-lime-600">
                                     {firstFieldError("tech_stack")}
                                 </span>
                             ) : null}
@@ -562,7 +562,7 @@ export default function ProjectForm({
                             placeholder="Tell the story of this project briefly."
                         />
                         {firstFieldError("description") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("description")}
                             </span>
                         ) : null}
@@ -581,13 +581,13 @@ export default function ProjectForm({
                             placeholder="Example: Telkom University community service team — AI research and device integration."
                         />
                         {firstFieldError("team_contribution") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("team_contribution")}
                             </span>
                         ) : null}
                     </label>
 
-                    <div className="flex flex-col gap-4 border border-hitam/15 p-4 sm:col-span-2">
+                    <div className="flex flex-col gap-4 border border-line p-4 sm:col-span-2">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <span className={labelClass}>Evidence</span>
@@ -600,7 +600,7 @@ export default function ProjectForm({
                             <button
                                 type="button"
                                 onClick={addEvidence}
-                                className="inline-flex min-h-9 shrink-0 items-center justify-center border border-hitam/25 px-3 py-2 font-body text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-aksen hover:bg-aksen hover:text-putih"
+                                className="inline-flex min-h-9 shrink-0 items-center justify-center border border-line px-3 py-2 font-body text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-lime-600 hover:bg-lime hover:text-obsidian"
                             >
                                 + Add Evidence
                             </button>
@@ -613,7 +613,7 @@ export default function ProjectForm({
                         />
 
                         {evidence.length === 0 ? (
-                            <p className="border border-dashed border-hitam/25 px-4 py-6 text-center font-body text-[11px] leading-relaxed text-abu">
+                            <p className="border border-dashed border-line px-4 py-6 text-center font-body text-[11px] leading-relaxed text-muted">
                                 No evidence yet.
                             </p>
                         ) : (
@@ -621,10 +621,10 @@ export default function ProjectForm({
                                 {evidence.map((item, index) => (
                                     <li
                                         key={item.id}
-                                        className="border border-hitam/15 bg-white/30 p-3"
+                                        className="border border-line bg-lime/5 p-3"
                                     >
                                         <div className="flex items-center justify-between gap-3">
-                                            <span className="font-body text-[9px] uppercase tracking-[0.16em] text-abu">
+                                            <span className="font-body text-[9px] uppercase tracking-[0.16em] text-muted">
                                                 Evidence{" "}
                                                 {String(index + 1).padStart(
                                                     2,
@@ -636,7 +636,7 @@ export default function ProjectForm({
                                                 onClick={() =>
                                                     removeEvidence(item.id)
                                                 }
-                                                className="font-body text-[9px] uppercase tracking-[0.16em] text-aksen transition-colors hover:text-hitam"
+                                                className="font-body text-[9px] uppercase tracking-[0.16em] text-lime-600 transition-colors hover:text-hitam"
                                             >
                                                 Delete
                                             </button>
@@ -726,7 +726,7 @@ export default function ProjectForm({
                         )}
 
                         {firstFieldError("evidence") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {firstFieldError("evidence")}
                             </span>
                         ) : null}
@@ -734,7 +734,7 @@ export default function ProjectForm({
 
                     <div className="flex flex-col gap-3 sm:col-span-2">
                         <span className={labelClass}>Image</span>
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-hitam/20 bg-hitam/[0.04]">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface-2">
                             {preview ? (
                                 <div
                                     role="img"
@@ -745,13 +745,13 @@ export default function ProjectForm({
                                     }}
                                 />
                             ) : (
-                                <div className="flex h-full items-center justify-center px-4 text-center font-body text-[11px] uppercase tracking-[0.14em] text-abu">
+                                <div className="flex h-full items-center justify-center px-4 text-center font-body text-[11px] uppercase tracking-[0.14em] text-muted">
                                     No image yet
                                 </div>
                             )}
                         </div>
                         <input
-                            className="block w-full cursor-pointer border border-hitam/25 bg-putih px-3 py-2.5 font-body text-[11px] text-abu file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-aksen"
+                            className="block w-full cursor-pointer border border-line bg-surface px-3 py-2.5 font-body text-[11px] text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-lime-600"
                             type="file"
                             name="image"
                             accept="image/png,image/jpeg,image/webp"
@@ -761,24 +761,24 @@ export default function ProjectForm({
                             PNG, JPG, or WebP. Maximum 2 MB.
                         </span>
                         {imageFieldError ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {imageFieldError}
                             </span>
                         ) : null}
                     </div>
                 </div>
 
-                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-hitam/15 pt-5 sm:flex-row sm:justify-end">
+                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
                     <Link
                         href="/admin"
-                        className="inline-flex min-h-10 items-center justify-center border border-hitam/25 px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-aksen"
+                        className="inline-flex min-h-10 items-center justify-center border border-line px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-lime-600"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         disabled={pending}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {pending
                             ? "Saving..."

@@ -18,15 +18,15 @@ export default function CollectionGrid({
         return (
             <div
                 role="status"
-                className="flex flex-col items-center gap-4 border border-dashed border-hitam/25 px-6 py-12 text-center"
+                className="flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-line px-6 py-12 text-center"
             >
-                <p className="max-w-md font-body text-[13px] leading-relaxed text-abu sm:text-sm">
+                <p className="max-w-md text-[13px] leading-relaxed text-muted sm:text-sm">
                     {emptyMessage}
                 </p>
                 <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 cursor-pointer items-center justify-center border border-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors duration-300 hover:border-aksen hover:bg-aksen hover:text-putih"
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-obsidian px-6 py-3 text-[12px] font-semibold text-white transition-colors duration-300 hover:bg-lime hover:text-obsidian"
                 >
                     Show all
                 </button>
@@ -35,7 +35,7 @@ export default function CollectionGrid({
     }
 
     return (
-        <ul className="grid grid-cols-1 border-b border-hitam/15">
+        <ul className="grid grid-cols-1 gap-3">
             {items.map((item, index) => (
                 <KartuTipeRow
                     key={`${item.category}-${item.id}`}

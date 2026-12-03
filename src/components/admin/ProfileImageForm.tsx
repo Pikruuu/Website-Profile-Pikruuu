@@ -22,11 +22,11 @@ const ALLOWED_IMAGE_TYPES = [
     "image/jpeg",
     "image/webp",
 ] as const;
-const FALLBACK_IMAGE = "/images/myPhoto.png";
+const FALLBACK_IMAGE = "/images/photoCv.png";
 
-const hintClass = "font-body text-[10px] leading-relaxed text-abu";
+const hintClass = "font-body text-[10px] leading-relaxed text-muted";
 const fileClass =
-    "block w-full cursor-pointer border border-hitam/25 bg-putih px-3 py-2.5 font-body text-[11px] text-abu file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-aksen";
+    "block w-full cursor-pointer border border-line bg-surface px-3 py-2.5 font-body text-[11px] text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-lime-600";
 
 export default function ProfileImageForm({
     imageUrl,
@@ -104,10 +104,10 @@ export default function ProfileImageForm({
         <>
             <form
                 action={formAction}
-                className="border border-hitam/20 bg-putih p-5 sm:p-7"
+                className="rounded-[24px] border border-line bg-surface p-5 shadow-sm sm:p-7"
             >
                 <div className="grid gap-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start">
-                    <div className="relative aspect-[4/5] w-full overflow-hidden border border-hitam/20 bg-hitam/[0.04]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-surface-2">
                         <div
                             role="img"
                             aria-label="Profile photo preview"
@@ -119,7 +119,7 @@ export default function ProfileImageForm({
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <p className="font-body text-[12px] leading-relaxed text-abu">
+                        <p className="font-body text-[12px] leading-relaxed text-muted">
                             This single photo is used on the Home and About pages.
                         </p>
                         <input
@@ -133,18 +133,18 @@ export default function ProfileImageForm({
                             PNG, JPG, or WebP. Maximum 2 MB.
                         </span>
                         {imageError ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {imageError}
                             </span>
                         ) : null}
                     </div>
                 </div>
 
-                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-hitam/15 pt-5 sm:flex-row sm:justify-end">
+                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
                     <button
                         type="submit"
                         disabled={pending}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {pending ? "Saving..." : "Save Photo"}
                         <span aria-hidden="true">→</span>

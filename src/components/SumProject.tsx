@@ -34,30 +34,38 @@ export default function SumProject({ stats }: SumProjectProps) {
     ] as const;
 
     return (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {summaries.map((summary) => (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {summaries.map((summary, index) => (
                 <div
                     key={summary.icon}
-                    className="group relative min-w-0 border border-hitam/15 bg-putih p-4 shadow-[8px_8px_0_-1px_rgba(33,33,33,0.04)] transition-colors duration-300 hover:bg-white/40 sm:p-6 lg:p-8"
+                    className={`flex min-w-0 flex-col justify-between rounded-[24px] border p-5 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
+                        index === 3
+                            ? "border-lime bg-lime text-obsidian shadow-md"
+                            : "border-line bg-surface text-ink"
+                    }`}
                 >
-                    <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-3 right-3 h-2 w-2 border-b border-r border-aksen opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    />
                     <div className="flex items-center justify-between gap-2">
-                        <p className="font-body text-[10px] uppercase tracking-[0.18em] text-abu sm:text-[10px] sm:tracking-[0.2em]">
+                        <p
+                            className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
+                                index === 3 ? "text-obsidian/70" : "text-muted"
+                            }`}
+                        >
                             {summary.label}
                         </p>
                         <Icon
                             name={summary.icon}
                             size={18}
-                            className="shrink-0 text-aksen"
+                            className={index === 3 ? "text-obsidian" : "text-lime-600"}
                         />
                     </div>
-                    <p className="mt-3 font-display text-2xl leading-none sm:mt-4 sm:text-4xl lg:text-5xl">
+                    <p className="mt-5 text-3xl font-bold leading-none tracking-tight sm:mt-6 sm:text-4xl">
                         {summary.value}
                     </p>
-                    <p className="mt-2 font-body text-[11px] leading-snug text-abu sm:mt-3 sm:text-xs">
+                    <p
+                        className={`mt-2 text-[11px] leading-snug ${
+                            index === 3 ? "text-obsidian/70" : "text-muted"
+                        }`}
+                    >
                         {summary.detail}
                     </p>
                 </div>

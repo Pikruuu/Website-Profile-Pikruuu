@@ -40,17 +40,17 @@ export default function CollectionSection({
             aria-labelledby={headingId}
             className="flex flex-col gap-6 sm:gap-8"
         >
-            <div className="border-t border-hitam/15 pt-6">
-                <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
-                    <span className="mr-2">✦</span>
+            <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                    <span className="mr-2 text-lime-600">✦</span>
                     Collection
                 </p>
                 <h2
                     id={headingId}
-                    className="mt-2 font-display text-2xl leading-tight sm:text-3xl lg:text-4xl"
+                    className="mt-2 text-3xl font-bold uppercase tracking-tight sm:text-4xl"
                 >
                     {heading}
-                    <sup className="ml-2 align-super font-body text-[10px] font-normal tracking-normal text-abu">
+                    <sup className="ml-2 align-super text-[11px] font-semibold tracking-normal text-muted">
                         {String(items.length).padStart(2, "0")}
                     </sup>
                 </h2>
@@ -69,7 +69,7 @@ export default function CollectionSection({
                 id={panelId}
                 role="tabpanel"
                 aria-labelledby={`${paramKey}-tab-${activeTab}`}
-                className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aksen"
+                className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-600"
             >
                 <CollectionGrid
                     items={filteredItems}

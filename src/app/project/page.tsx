@@ -10,31 +10,30 @@ export default async function ProjectPage() {
 
     return (
         <main className="flex flex-1 flex-col">
-            <section className="relative mx-auto w-full max-w-[90rem] overflow-hidden px-4 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-20">
+            <section className="relative mx-auto w-full max-w-[88rem] overflow-hidden px-5 pt-12 sm:px-8 sm:pt-16 lg:px-12 lg:pt-20">
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_80%)] [-webkit-mask-image:linear-gradient(to_bottom,black,transparent_80%)]"
                 />
-                <div className="relative z-10 flex items-center gap-4 font-body text-[10px] uppercase tracking-[0.22em] text-abu">
-                    <span className="text-aksen">02</span>
+                <div className="relative z-10 flex items-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                    <span className="text-lime-600">02</span>
                     <span>Portfolio</span>
-                    <span className="h-px flex-1 bg-hitam/15" aria-hidden="true" />
+                    <span className="h-px flex-1 bg-line" aria-hidden="true" />
                 </div>
 
-                <header className="relative z-10 mt-8 grid gap-6 border-b border-hitam/15 pb-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-12 lg:pb-14">
+                <header className="relative z-10 mt-8 grid gap-6 pb-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-12 lg:pb-14">
                     <div className="min-w-0">
-                        <h1 className="font-display text-[clamp(2.4rem,6.2vw,5rem)] leading-[0.95] tracking-tight">
-                            My Project
-                            <span className="text-aksen">.</span>
+                        <h1 className="text-[clamp(2.6rem,6vw,4.75rem)] font-bold uppercase leading-[0.95] tracking-[-0.04em]">
+                            My Project<span className="text-lime-600">.</span>
                         </h1>
-                        <div className="mt-4 flex flex-wrap items-center gap-3 font-body text-[10px] uppercase tracking-[0.2em] text-abu">
+                        <div className="mt-5 flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
                             <span>
                                 {String(projects.length).padStart(2, "0")}{" "}
                                 Projects
                             </span>
                             <span
                                 aria-hidden="true"
-                                className="h-1 w-1 rounded-full bg-aksen"
+                                className="h-1 w-1 rounded-full bg-lime-600"
                             />
                             <span>
                                 {String(publications.length).padStart(2, "0")}{" "}
@@ -42,7 +41,7 @@ export default async function ProjectPage() {
                             </span>
                         </div>
                     </div>
-                    <p className="max-w-xl font-body text-[13px] leading-relaxed text-hitam/80 sm:text-base">
+                    <p className="max-w-xl text-[13px] leading-relaxed text-muted sm:text-sm">
                         Welcome to my project portfolio. Here, you will find a
                         carefully curated collection of my past and ongoing
                         work. Each project represents a unique challenge I have
@@ -53,13 +52,13 @@ export default async function ProjectPage() {
             </section>
 
             <section
-                className="mx-auto w-full max-w-[90rem] px-4 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14"
+                className="mx-auto w-full max-w-[88rem] px-5 py-8 sm:px-8 lg:px-12"
                 aria-label="Portfolio summary"
             >
                 <SumProject stats={stats} />
             </section>
 
-            <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-14 px-4 pb-20 sm:gap-20 sm:px-8 lg:gap-24 lg:px-12">
+            <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-14 px-5 pb-20 sm:px-8 lg:gap-16 lg:px-12">
                 <CollectionSection
                     heading="Projects"
                     tabs={TABS_PROJECT}

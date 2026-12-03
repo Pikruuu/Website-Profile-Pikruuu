@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 interface KartuProps {
-    photo: string;
+    photo: string | null;
     nomor?: string;
     title: string;
     deskripsi: string;
@@ -28,54 +28,52 @@ export function KartuTipeCol({
     href,
     deskripsi,
     marker,
-    radius = "rounded-none",
-    border = "border",
+    radius = "rounded-[24px]",
+    border = "border-line",
 }: KartuProps) {
     return (
         <li className="group min-w-0">
             <Link
                 href={href}
                 {...externalLinkProps(href)}
-                className="flex h-full flex-col"
+                className={`flex h-full flex-col border bg-surface p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${border} ${radius}`}
             >
-                <div
-                    className={`relative overflow-hidden bg-hitam/[0.04] ${border} border-hitam/20 ${radius}`}
-                >
-                    <Image
-                        src={photo}
-                        alt={title}
-                        width={600}
-                        height={600}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute left-3 top-3 bg-putih/90 px-2 py-1 font-display text-[10px] tracking-[0.14em] text-hitam">
-                        {nomor}
-                    </span>
+                <div className="relative overflow-hidden rounded-[16px] bg-surface-2">
+                    {photo ? (
+                        <Image
+                            src={photo}
+                            alt={title}
+                            width={600}
+                            height={600}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                    ) : (
+                        <div className="aspect-[4/3] w-full" />
+                    )}
+                    {nomor ? (
+                        <span className="absolute left-3 top-3 rounded-full bg-lime px-2.5 py-1 text-[10px] font-bold text-obsidian">
+                            {nomor}
+                        </span>
+                    ) : null}
                     <span
                         aria-hidden="true"
-                        className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-aksen font-body text-[11px] text-putih opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                        className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-obsidian text-[13px] text-white shadow-sm transition-colors duration-300 group-hover:bg-lime group-hover:text-obsidian"
                     >
                         ↗
                     </span>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-2 border-b border-hitam/20 py-4">
-                    <div className="flex items-start justify-between gap-3">
-                        <h3 className="min-w-0 font-display text-[17px] leading-snug transition-colors duration-300 group-hover:text-aksen sm:text-lg [overflow-wrap:anywhere]">
-                            {title}
-                        </h3>
-                        <span
-                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-aksen"
-                            aria-hidden="true"
-                        />
-                    </div>
+                <div className="flex flex-1 flex-col gap-2 px-1 pb-1 pt-4">
                     {marker ? (
-                        <span className="w-fit border border-aksen/30 px-2 py-1 font-body text-[9px] uppercase tracking-[0.14em] text-aksen">
+                        <span className="w-fit rounded-full bg-lime/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-lime-600">
                             {marker}
                         </span>
                     ) : null}
-                    <p className="font-body text-[13px] leading-relaxed text-abu sm:text-sm [overflow-wrap:anywhere]">
+                    <h3 className="min-w-0 text-lg font-bold leading-snug transition-colors duration-300 group-hover:text-lime-600 [overflow-wrap:anywhere]">
+                        {title}
+                    </h3>
+                    <p className="text-[13px] leading-relaxed text-muted [overflow-wrap:anywhere]">
                         {deskripsi}
                     </p>
                 </div>
@@ -91,59 +89,59 @@ export function KartuTipeRow({
     href,
     deskripsi,
     marker,
-    radius = "rounded-none",
-    border = "border",
+    radius = "rounded-[24px]",
+    border = "border-line",
 }: KartuProps) {
     return (
         <li className="min-w-0">
             <Link
                 href={href}
                 {...externalLinkProps(href)}
-                className="group grid min-w-0 gap-3 border-t border-hitam/15 py-5 sm:grid-cols-[2.5rem_11rem_minmax(0,1fr)] sm:items-center sm:gap-6 sm:py-6"
+                className={`group flex min-w-0 items-center gap-3 border bg-surface p-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:gap-5 sm:p-4 ${border} ${radius}`}
             >
-                <div className="flex items-center justify-between sm:block">
-                    <span className="font-display text-xs tracking-[0.14em] text-aksen sm:text-sm">
-                        {nomor}
-                    </span>
-                    <span className="font-body text-[10px] uppercase tracking-[0.18em] text-abu sm:hidden">
-                        View
-                    </span>
+                <span className="hidden w-8 shrink-0 text-center text-xs font-bold text-lime-600 sm:block">
+                    {nomor}
+                </span>
+                <div className="w-20 shrink-0 overflow-hidden rounded-[14px] bg-surface-2 sm:w-44">
+                    {photo ? (
+                        <Image
+                            src={photo}
+                            alt={title}
+                            width={320}
+                            height={320}
+                            sizes="(max-width: 640px) 30vw, 20vw"
+                            className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                    ) : (
+                        <div className="aspect-[4/3] w-full" />
+                    )}
                 </div>
-
-                <div
-                    className={`min-w-0 overflow-hidden bg-hitam/[0.04] ${border} border-hitam/20 ${radius}`}
-                >
-                    <Image
-                        src={photo}
-                        alt={title}
-                        width={320}
-                        height={320}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 40vw, 20vw"
-                        className="aspect-[16/10] w-full object-contain transition-transform duration-700 ease-out group-hover:scale-105 sm:aspect-[4/3]"
-                    />
-                </div>
-
-                <div className="min-w-0">
-                    <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="min-w-0 font-display text-lg leading-snug transition-colors duration-300 group-hover:text-aksen sm:text-xl [overflow-wrap:anywhere]">
+                <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                        <h3 className="min-w-0 text-base font-bold leading-snug transition-colors duration-300 group-hover:text-lime-600 sm:text-lg [overflow-wrap:anywhere]">
                             {title}
                         </h3>
-                        <span
-                            aria-hidden="true"
-                            className="shrink-0 font-body text-lg transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
-                        >
-                            ↗
-                        </span>
+                        {marker ? (
+                            <span className="hidden shrink-0 rounded-full bg-lime/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-lime-600 md:inline-flex">
+                                {marker}
+                            </span>
+                        ) : null}
                     </div>
+                    <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-muted sm:text-[13px] [overflow-wrap:anywhere]">
+                        {deskripsi}
+                    </p>
                     {marker ? (
-                        <span className="mt-2 inline-flex w-fit border border-aksen/30 px-2 py-1 font-body text-[9px] uppercase tracking-[0.14em] text-aksen">
+                        <span className="mt-2 inline-flex rounded-full bg-lime/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-lime-600 md:hidden">
                             {marker}
                         </span>
                     ) : null}
-                    <p className="mt-2 max-w-2xl font-body text-[13px] leading-relaxed text-abu sm:text-sm [overflow-wrap:anywhere]">
-                        {deskripsi}
-                    </p>
                 </div>
+                <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-sm transition-colors duration-300 group-hover:bg-lime group-hover:text-obsidian"
+                >
+                    ↗
+                </span>
             </Link>
         </li>
     );

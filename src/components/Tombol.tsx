@@ -3,16 +3,21 @@ import Link from "next/link";
 interface TombolProps {
     text: string;
     link?: string;
-    bg?: string;
-    textColor?: string;
+    variant?: "primary" | "secondary" | "dark";
     className?: string;
 }
+
+const variants = {
+    primary: "bg-lime text-obsidian hover:bg-lime-600 shadow-sm hover:shadow-md",
+    secondary:
+        "border border-line bg-surface text-ink hover:border-lime-600 hover:bg-lime/10",
+    dark: "bg-obsidian text-white hover:bg-obsidian-700 shadow-sm hover:shadow-md",
+};
 
 export default function Tombol({
     text,
     link = "#",
-    bg = "bg-hitam",
-    textColor = "text-putih",
+    variant = "dark",
     className = "",
 }: TombolProps) {
     const isExternal = /^https?:\/\//i.test(link);
@@ -22,7 +27,7 @@ export default function Tombol({
             href={link}
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
-            className={`group inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap border border-hitam px-3 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors duration-300 hover:border-aksen hover:bg-aksen hover:text-putih active:translate-y-px sm:px-5 sm:text-[11px] ${bg} ${textColor} ${className}`}
+            className={`group inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-[13px] font-semibold transition-all duration-300 active:translate-y-px ${variants[variant]} ${className}`}
         >
             <span>{text}</span>
             <span

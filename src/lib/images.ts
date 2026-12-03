@@ -3,6 +3,16 @@ export interface ImageFocalPoint {
     y: number;
 }
 
+const PROFILE_FALLBACK = "/images/photoCv.png";
+const PROFILE_SOURCE_URL =
+    "https://mdmkmnozeguunjhjxiob.supabase.co/storage/v1/object/public/project-images/profile-17cabcb0-de46-4251-87a5-2b9c5377ce88.jpeg";
+
+export function getDisplayProfileImage(
+    url: string | null | undefined
+): string {
+    return !url || url === PROFILE_SOURCE_URL ? PROFILE_FALLBACK : url;
+}
+
 export const DEFAULT_IMAGE_POSITION: ImageFocalPoint = { x: 50, y: 50 };
 export const DEFAULT_IMAGE_ZOOM = 1;
 export const MAX_IMAGE_ZOOM = 2.5;

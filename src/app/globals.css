@@ -1,31 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --abu: #616161;
-  --putih: #e0e0e0;
-  --hitam: #212121;
-  --aksen: #b33500;
-  --aksen-terang: #ff8a5c;
+  color-scheme: light;
+
+  --canvas: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --ink: #0d0e10;
+  --ink-soft: #374151;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --lime: #b8f242;
+  --lime-600: #9ad624;
+  --lime-400: #cef777;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  --abu: var(--muted);
+  --putih: var(--canvas);
+  --hitam: var(--ink);
+  --aksen: var(--lime-600);
+  --aksen-terang: var(--lime);
 }
 
-@font-face {
-  font-family: "Komika";
-  src: url("/fonts/KomikaText.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #0a0b0d;
+  --surface: #14161a;
+  --surface-2: #1e2128;
+  --ink: #f9fafb;
+  --ink-soft: #d1d5db;
+  --muted: #9ca3af;
+  --line: #262a32;
+  --aksen: var(--lime);
+  --aksen-terang: var(--lime-400);
 }
 
-@font-face {
-  font-family: "Nulshock";
-  src: url("/fonts/Nulshock.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --canvas: #0a0b0d;
+    --surface: #14161a;
+    --surface-2: #1e2128;
+    --ink: #f9fafb;
+    --ink-soft: #d1d5db;
+    --muted: #9ca3af;
+    --line: #262a32;
+    --aksen: var(--lime);
+    --aksen-terang: var(--lime-400);
+  }
 }
 
 @keyframes muncul {
   0% {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(24px);
   }
   100% {
     opacity: 1;
@@ -74,16 +106,39 @@
 }
 
 @theme inline {
-  --color-abu: var(--abu);
-  --color-putih: var(--putih);
-  --color-hitam: var(--hitam);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-lime: var(--lime);
+  --color-lime-600: var(--lime-600);
+  --color-lime-400: var(--lime-400);
+  --color-obsidian: #0d0e10;
+  --color-obsidian-700: #1e2128;
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --color-abu: var(--muted);
+  --color-putih: var(--canvas);
+  --color-hitam: var(--ink);
   --color-aksen: var(--aksen);
   --color-aksen-terang: var(--aksen-terang);
 
-  --font-display: "Nulshock", "Komika", Arial, Helvetica, sans-serif;
-  --font-body: "Komika", Arial, Helvetica, sans-serif;
+  --font-display: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
 
-  --animate-masuk-mulus: muncul 0.7s ease-out both;
+  --shadow-xs: 0 2px 4px rgba(13, 14, 16, 0.07);
+  --shadow-sm: 0 4px 10px rgba(13, 14, 16, 0.1);
+  --shadow-md: 0 8px 18px rgba(13, 14, 16, 0.14);
+  --shadow-lg: 0 14px 28px rgba(13, 14, 16, 0.19);
+
+  --animate-masuk-mulus: muncul 0.6s ease-out both;
   --animate-pita: pita 34s linear infinite;
   --animate-denyut: denyut 2.4s ease-in-out infinite;
   --animate-turun: turun 2.8s ease-in-out infinite;
@@ -92,21 +147,13 @@
 @layer utilities {
   .bg-grid {
     background-image:
-      linear-gradient(
-        to right,
-        rgba(33, 33, 33, 0.07) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        rgba(33, 33, 33, 0.07) 1px,
-        transparent 1px
-      );
+      linear-gradient(to right, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
     background-size: 64px 64px;
   }
 
   .text-outline {
-    -webkit-text-stroke: 1px rgba(33, 33, 33, 0.22);
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 22%, transparent);
     color: transparent;
   }
 
@@ -128,21 +175,36 @@
   }
 
   body {
-    background: var(--putih);
-    color: var(--hitam);
-    font-family: "Komika", Arial, Helvetica, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+      sans-serif;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
+  input,
+  textarea,
+  select {
+    border-radius: 14px;
+  }
+
+  input::file-selector-button {
+    border-radius: 999px;
+  }
+
+  button {
+    border-radius: 999px;
+  }
+
   ::selection {
-    background: var(--aksen);
-    color: var(--putih);
+    background: var(--lime);
+    color: #0d0e10;
   }
 
   :focus-visible {
-    outline: 2px solid var(--aksen);
+    outline: 2px solid var(--lime-600);
     outline-offset: 3px;
   }
 }

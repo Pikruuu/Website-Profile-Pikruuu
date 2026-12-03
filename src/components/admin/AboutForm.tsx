@@ -14,10 +14,10 @@ const initialState: SettingsActionState = {
 };
 
 const fieldClass =
-    "w-full border border-hitam/25 bg-putih px-3 py-2.5 font-body text-sm text-hitam outline-none transition-colors placeholder:text-abu/60 focus:border-aksen";
+    "w-full border border-line bg-surface px-3 py-2.5 font-body text-sm text-hitam outline-none transition-colors placeholder:text-muted/60 focus:border-lime-600";
 const labelClass =
-    "font-body text-[10px] uppercase tracking-[0.18em] text-abu";
-const hintClass = "font-body text-[10px] leading-relaxed text-abu";
+    "font-body text-[10px] uppercase tracking-[0.18em] text-muted";
+const hintClass = "font-body text-[10px] leading-relaxed text-muted";
 
 type AboutField = keyof AboutContent;
 
@@ -63,19 +63,19 @@ export default function AboutForm({
         <>
             <form
                 action={formAction}
-                className="border border-hitam/20 bg-putih p-5 sm:p-7"
+                className="rounded-[24px] border border-line bg-surface p-5 shadow-sm sm:p-7"
             >
-            <div className="flex flex-col gap-2 border-b border-hitam/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p className="font-body text-[10px] uppercase tracking-[0.18em] text-aksen">
+                    <p className="font-body text-[10px] uppercase tracking-[0.18em] text-lime-600">
                         About
                     </p>
                     <h3 className="mt-2 font-display text-xl leading-tight">
                         Edit About
-                        <span className="text-aksen">.</span>
+                        <span className="text-lime-600">.</span>
                     </h3>
                 </div>
-                <p className="max-w-md font-body text-[12px] leading-relaxed text-abu">
+                <p className="max-w-md font-body text-[12px] leading-relaxed text-muted">
                     Change the main information shown on the About page.
                 </p>
             </div>
@@ -94,7 +94,7 @@ export default function AboutForm({
                         required
                     />
                     {fieldError("name") ? (
-                        <span className="font-body text-[11px] text-aksen">
+                        <span className="font-body text-[11px] text-lime-600">
                             {fieldError("name")}
                         </span>
                     ) : null}
@@ -116,7 +116,7 @@ export default function AboutForm({
                         Used for the large heading on the About page.
                     </span>
                     {fieldError("nickname") ? (
-                        <span className="font-body text-[11px] text-aksen">
+                        <span className="font-body text-[11px] text-lime-600">
                             {fieldError("nickname")}
                         </span>
                     ) : null}
@@ -135,7 +135,7 @@ export default function AboutForm({
                         required
                     />
                     {fieldError("education") ? (
-                        <span className="font-body text-[11px] text-aksen">
+                        <span className="font-body text-[11px] text-lime-600">
                             {fieldError("education")}
                         </span>
                     ) : null}
@@ -154,7 +154,7 @@ export default function AboutForm({
                         required
                     />
                     {fieldError("location") ? (
-                        <span className="font-body text-[11px] text-aksen">
+                        <span className="font-body text-[11px] text-lime-600">
                             {fieldError("location")}
                         </span>
                     ) : null}
@@ -174,7 +174,7 @@ export default function AboutForm({
                         required
                     />
                     {fieldError("email") ? (
-                        <span className="font-body text-[11px] text-aksen">
+                        <span className="font-body text-[11px] text-lime-600">
                             {fieldError("email")}
                         </span>
                     ) : null}
@@ -194,18 +194,18 @@ export default function AboutForm({
                         required
                     />
                     {fieldError("summary") ? (
-                        <span className="font-body text-[11px] text-aksen">
+                        <span className="font-body text-[11px] text-lime-600">
                             {fieldError("summary")}
                         </span>
                     ) : null}
                 </label>
             </div>
 
-                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-hitam/15 pt-5 sm:flex-row sm:justify-end">
+                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
                     <button
                         type="submit"
                         disabled={pending}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {pending ? "Saving..." : "Save About"}
                         <span aria-hidden="true">→</span>

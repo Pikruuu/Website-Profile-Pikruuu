@@ -23,7 +23,7 @@ export default function SiteChrome({
         <div className="flex min-h-dvh flex-col">
             <a
                 href="#konten"
-                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-hitam focus:px-4 focus:py-2 focus:font-body focus:text-xs focus:text-putih"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-obsidian focus:px-5 focus:py-3 focus:text-xs focus:font-semibold focus:text-white"
             >
                 Skip to content
             </a>

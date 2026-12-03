@@ -64,10 +64,10 @@ export default function FilterTabs({
 
     return (
         <>
-            <div className="border-y border-hitam/15 py-4 sm:hidden">
+            <div className="sm:hidden">
                 <label
                     htmlFor={`${idPrefix}-filter`}
-                    className="mb-2 block font-body text-[9px] uppercase tracking-[0.2em] text-abu"
+                    className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted"
                 >
                     {label}
                 </label>
@@ -76,7 +76,7 @@ export default function FilterTabs({
                         id={`${idPrefix}-filter`}
                         value={activeTab}
                         onChange={(event) => onChange(event.target.value)}
-                        className="w-full cursor-pointer appearance-none border border-hitam/20 bg-putih py-3 pl-4 pr-11 font-body text-base leading-none text-hitam transition-colors duration-300 hover:border-aksen"
+                        className="w-full cursor-pointer appearance-none rounded-full border border-line bg-surface py-3.5 pl-5 pr-12 text-sm font-semibold text-ink shadow-sm"
                     >
                         {tabs.map((tab, index) => (
                             <option key={tab.id} value={tab.id}>
@@ -97,18 +97,18 @@ export default function FilterTabs({
                         strokeLinejoin="round"
                         aria-hidden="true"
                         focusable="false"
-                        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-aksen"
+                        className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-lime-600"
                     >
                         <path d="m6 9 6 6 6-6" />
                     </svg>
                 </div>
             </div>
 
-            <div className="scrollbar-none -mx-4 hidden overflow-x-auto border-y border-hitam/15 px-4 sm:mx-0 sm:block sm:px-0">
+            <div className="scrollbar-none hidden overflow-x-auto pb-1 sm:block">
                 <div
                     role="tablist"
                     aria-label={label}
-                    className="flex w-max min-w-full items-center gap-5 sm:gap-8"
+                    className="flex w-max min-w-full items-center gap-2.5"
                 >
                     {tabs.map((tab, index) => {
                         const isActive = activeTab === tab.id;
@@ -134,24 +134,16 @@ export default function FilterTabs({
                                 onKeyDown={(event) =>
                                     handleKeyDown(event, index)
                                 }
-                                className={`group relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 py-3 font-body text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 sm:tracking-[0.16em] ${
+                                className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all duration-300 sm:px-5 ${
                                     isActive
-                                        ? "text-aksen"
-                                        : "text-abu hover:text-hitam"
+                                        ? "border-obsidian bg-obsidian text-white shadow-sm"
+                                        : "border-line bg-surface text-muted hover:border-lime-600 hover:text-ink"
                                 }`}
                             >
-                                <span className="font-display text-[9px] tracking-tight text-abu transition-colors group-hover:text-aksen">
+                                <span className="text-[9px] font-bold opacity-60">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 {tab.label}
-                                <span
-                                    aria-hidden="true"
-                                    className={`absolute inset-x-0 bottom-0 h-px origin-left bg-aksen transition-transform duration-300 ${
-                                        isActive
-                                            ? "scale-x-100"
-                                            : "scale-x-0 group-hover:scale-x-100"
-                                    }`}
-                                />
                             </button>
                         );
                     })}

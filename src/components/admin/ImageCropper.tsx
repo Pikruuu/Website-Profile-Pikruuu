@@ -28,7 +28,7 @@ interface DragState {
 }
 
 const labelClass =
-    "font-body text-[10px] uppercase tracking-[0.18em] text-abu";
+    "font-body text-[10px] uppercase tracking-[0.18em] text-muted";
 
 export default function ImageCropper({
     src,
@@ -108,7 +108,7 @@ export default function ImageCropper({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className="relative aspect-[16/10] w-full touch-none select-none overflow-hidden border border-hitam/20 bg-hitam/[0.04]"
+                className="relative aspect-[16/10] w-full touch-none select-none overflow-hidden border border-line bg-surface-2"
             >
                 {src ? (
                     <>
@@ -124,7 +124,7 @@ export default function ImageCropper({
                         />
                         <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-putih/80 bg-aksen/30 shadow-[0_0_0_1px_rgba(33,33,33,0.25)]"
+                            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80 bg-lime/30 shadow-sm"
                             style={{
                                 left: `${position.x}%`,
                                 top: `${position.y}%`,
@@ -132,13 +132,13 @@ export default function ImageCropper({
                         />
                     </>
                 ) : (
-                    <div className="flex h-full items-center justify-center px-4 text-center font-body text-[11px] uppercase tracking-[0.14em] text-abu">
+                    <div className="flex h-full items-center justify-center px-4 text-center font-body text-[11px] uppercase tracking-[0.14em] text-muted">
                         {emptyLabel}
                     </div>
                 )}
             </div>
 
-            <p className="font-body text-[10px] leading-relaxed text-abu">
+            <p className="font-body text-[10px] leading-relaxed text-muted">
                 Drag the image to adjust the crop position.
             </p>
 
@@ -157,9 +157,9 @@ export default function ImageCropper({
                                 x: Number(event.target.value),
                             })
                         }
-                        className="h-1.5 flex-1 cursor-pointer accent-aksen"
+                        className="h-1.5 flex-1 cursor-pointer accent-lime-600"
                     />
-                    <span className="w-10 shrink-0 text-right font-body text-[10px] tabular-nums text-abu">
+                    <span className="w-10 shrink-0 text-right font-body text-[10px] tabular-nums text-muted">
                         {Math.round(position.x)}%
                     </span>
                 </label>
@@ -178,9 +178,9 @@ export default function ImageCropper({
                                 y: Number(event.target.value),
                             })
                         }
-                        className="h-1.5 flex-1 cursor-pointer accent-aksen"
+                        className="h-1.5 flex-1 cursor-pointer accent-lime-600"
                     />
-                    <span className="w-10 shrink-0 text-right font-body text-[10px] tabular-nums text-abu">
+                    <span className="w-10 shrink-0 text-right font-body text-[10px] tabular-nums text-muted">
                         {Math.round(position.y)}%
                     </span>
                 </label>
@@ -196,9 +196,9 @@ export default function ImageCropper({
                         onChange={(event) =>
                             onChangeZoom(Number(event.target.value))
                         }
-                        className="h-1.5 flex-1 cursor-pointer accent-aksen"
+                        className="h-1.5 flex-1 cursor-pointer accent-lime-600"
                     />
-                    <span className="w-10 shrink-0 text-right font-body text-[10px] tabular-nums text-abu">
+                    <span className="w-10 shrink-0 text-right font-body text-[10px] tabular-nums text-muted">
                         {zoom.toFixed(2)}x
                     </span>
                 </label>
@@ -208,7 +208,7 @@ export default function ImageCropper({
                 type="button"
                 onClick={reset}
                 disabled={!src}
-                className="inline-flex min-h-9 w-fit items-center justify-center border border-hitam/25 px-3 py-2 font-body text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-aksen hover:text-aksen disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-9 w-fit items-center justify-center border border-line px-3 py-2 font-body text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-lime-600 hover:text-lime-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 Reset position
             </button>

@@ -9,7 +9,6 @@ import { getAdminAchievements } from "@/lib/data/achievements";
 import { getAdminProjects } from "@/lib/data/projects";
 import { getAdminSiteSettings } from "@/lib/data/settings";
 import {
-    FALLBACK_PROJECT_IMAGE,
     computePortfolioStats,
     getCategoryLabel,
     getProjectMarker,
@@ -87,20 +86,20 @@ export default async function AdminPage() {
     ];
 
     return (
-        <div className="flex flex-col gap-8">
-            <header className="flex flex-col gap-4 border-b border-hitam/15 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-10">
+            <header className="flex flex-col gap-4 border-b border-line pb-7 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
-                        <span className="mr-2">✦</span>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                        <span className="mr-2 text-lime-600">✦</span>
                         Portfolio CMS
                     </p>
-                    <h1 className="mt-2 font-display text-3xl leading-tight sm:text-4xl">
-                        Projects<span className="text-aksen">.</span>
+                    <h1 className="mt-3 text-3xl font-bold uppercase tracking-tight sm:text-4xl">
+                        Projects<span className="text-lime-600">.</span>
                     </h1>
-                    <p className="mt-3 max-w-xl font-body text-[13px] leading-relaxed text-abu">
-                        Manage the projects and publications shown on the
-                        public pages. Changes are validated and saved to
-                        Supabase immediately.
+                    <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted sm:text-sm">
+                        Manage the projects and publications shown on the public
+                        pages. Changes are validated and saved to Supabase
+                        immediately.
                     </p>
                 </div>
             </header>
@@ -108,7 +107,7 @@ export default async function AdminPage() {
             {error || settingsResult.error || achievementsResult.error ? (
                 <p
                     role="alert"
-                    className="border border-aksen/40 bg-aksen/5 px-4 py-3 font-body text-xs leading-relaxed text-aksen"
+                    className="rounded-[16px] border border-error/40 bg-error/10 px-4 py-3 text-xs leading-relaxed text-error"
                 >
                     {error ??
                         settingsResult.error ??
@@ -116,37 +115,49 @@ export default async function AdminPage() {
                 </p>
             ) : null}
 
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {summary.map((item) => (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {summary.map((item, index) => (
                     <div
                         key={item.label}
-                        className="border border-hitam/15 bg-putih p-4 shadow-[8px_8px_0_-1px_rgba(33,33,33,0.04)] sm:p-6"
+                        className={`rounded-[24px] border p-5 shadow-sm sm:p-6 ${
+                            index === 0
+                                ? "border-lime bg-lime text-obsidian shadow-md"
+                                : "border-line bg-surface"
+                        }`}
                     >
-                        <p className="font-body text-[10px] uppercase tracking-[0.18em] text-abu">
+                        <p
+                            className={`text-[10px] font-bold uppercase tracking-[0.16em] ${
+                                index === 0 ? "text-obsidian/70" : "text-muted"
+                            }`}
+                        >
                             {item.label}
                         </p>
-                        <p className="mt-3 font-display text-3xl leading-none sm:text-4xl">
+                        <p className="mt-4 text-3xl font-bold leading-none tracking-tight sm:text-4xl">
                             {item.value}
                         </p>
-                        <p className="mt-2 font-body text-[11px] text-abu">
+                        <p
+                            className={`mt-2 text-[11px] ${
+                                index === 0 ? "text-obsidian/70" : "text-muted"
+                            }`}
+                        >
                             {item.detail}
                         </p>
                     </div>
                 ))}
             </div>
 
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
-                            <span className="mr-2">✦</span>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                            <span className="mr-2 text-lime-600">✦</span>
                             Profile
                         </p>
-                        <h2 className="mt-2 font-display text-xl leading-tight sm:text-2xl">
+                        <h2 className="mt-2 text-2xl font-bold tracking-tight">
                             Profile Photo
                         </h2>
                     </div>
-                    <p className="max-w-md font-body text-[12px] leading-relaxed text-abu">
+                    <p className="max-w-md text-[12px] leading-relaxed text-muted">
                         A single photo is used for the Home and About pages.
                     </p>
                 </div>
@@ -155,36 +166,36 @@ export default async function AdminPage() {
                 />
             </section>
 
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
-                            <span className="mr-2">✦</span>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                            <span className="mr-2 text-lime-600">✦</span>
                             About
                         </p>
-                        <h2 className="mt-2 font-display text-xl leading-tight sm:text-2xl">
-                            About
+                        <h2 className="mt-2 text-2xl font-bold tracking-tight">
+                            Edit About
                         </h2>
                     </div>
-                    <p className="max-w-md font-body text-[12px] leading-relaxed text-abu">
+                    <p className="max-w-md text-[12px] leading-relaxed text-muted">
                         Edit the main information shown on the About page.
                     </p>
                 </div>
                 <AboutForm initial={aboutContent} />
             </section>
 
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="font-display text-xl leading-tight sm:text-2xl">
+                    <h2 className="text-2xl font-bold tracking-tight">
                         Project List
                     </h2>
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-body text-[10px] uppercase tracking-[0.16em] text-abu">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
                             {projects.length} item
                         </span>
                         <Link
                             href="/admin/new"
-                            className="inline-flex min-h-9 items-center justify-center gap-2 border border-hitam bg-hitam px-4 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-lime px-5 py-2.5 text-[12px] font-bold text-obsidian shadow-sm transition-colors hover:bg-lime-600"
                         >
                             Add Project <span aria-hidden="true">→</span>
                         </Link>
@@ -192,76 +203,75 @@ export default async function AdminPage() {
                 </div>
 
                 {projects.length === 0 ? (
-                    <div className="flex flex-col items-center gap-4 border border-dashed border-hitam/25 px-6 py-14 text-center">
-                        <p className="max-w-md font-body text-[13px] leading-relaxed text-abu">
-                            No projects yet. Add your first project to
-                            display it on the public pages.
+                    <div className="flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-line px-6 py-14 text-center">
+                        <p className="max-w-md text-[13px] leading-relaxed text-muted">
+                            No projects yet. Add your first project to display
+                            it on the public pages.
                         </p>
                         <Link
                             href="/admin/new"
-                            className="inline-flex min-h-10 items-center justify-center border border-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-aksen hover:bg-aksen hover:text-putih"
+                            className="inline-flex min-h-11 items-center justify-center rounded-full bg-obsidian px-6 py-3 text-[12px] font-semibold text-white transition-colors hover:bg-lime hover:text-obsidian"
                         >
                             Add Project
                         </Link>
                     </div>
                 ) : (
-                    <ul className="border-t border-hitam/15">
+                    <ul className="grid grid-cols-1 gap-3">
                         {projects.map((project) => (
                             <li
                                 key={project.id}
-                                className="grid gap-4 border-b border-hitam/15 py-5 sm:grid-cols-[9rem_minmax(0,1fr)] lg:grid-cols-[10rem_minmax(0,1fr)_auto] lg:items-center"
+                                className="flex min-w-0 flex-col gap-4 rounded-[24px] border border-line bg-surface p-4 shadow-sm sm:flex-row sm:items-center lg:p-5"
                             >
-                                <div className="relative aspect-[16/10] overflow-hidden border border-hitam/20 bg-hitam/[0.04]">
-                                    <Image
-                                        src={
-                                            project.image_url ??
-                                            FALLBACK_PROJECT_IMAGE
-                                        }
-                                        alt={project.title}
-                                        width={320}
-                                        height={200}
-                                        sizes="(max-width: 640px) 100vw, 160px"
-                                        className="h-full w-full object-cover"
-                                    />
+                                <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[14px] bg-surface-2 sm:w-40">
+                                    {project.image_url ? (
+                                        <Image
+                                            src={project.image_url}
+                                            alt={project.title}
+                                            width={320}
+                                            height={200}
+                                            sizes="(max-width: 640px) 100vw, 160px"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : null}
                                 </div>
 
-                                <div className="min-w-0">
+                                <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="bg-hitam/[0.06] px-2 py-1 font-body text-[9px] uppercase tracking-[0.14em] text-abu">
+                                        <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
                                             {getCategoryLabel(project.category)}
                                         </span>
                                         {getProjectMarker(project.project_type) ? (
-                                            <span className="border border-aksen/30 px-2 py-1 font-body text-[9px] uppercase tracking-[0.14em] text-aksen">
+                                            <span className="rounded-full bg-lime/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-lime-600">
                                                 {getProjectMarker(project.project_type)}
                                             </span>
                                         ) : null}
                                         {project.featured ? (
-                                            <span className="font-body text-[9px] uppercase tracking-[0.14em] text-aksen">
+                                            <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-lime-600">
                                                 ✦ Featured
                                             </span>
                                         ) : null}
-                                        <span className="font-body text-[9px] uppercase tracking-[0.14em] text-abu">
+                                        <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
                                             {formatPeriod(
                                                 project.start_date,
                                                 project.end_date
                                             )}
                                         </span>
                                     </div>
-                                    <h3 className="mt-2 font-display text-lg leading-snug sm:text-xl [overflow-wrap:anywhere]">
+                                    <h3 className="mt-2 text-lg font-bold leading-snug [overflow-wrap:anywhere]">
                                         {project.title}
                                     </h3>
-                                    <p className="mt-1 line-clamp-2 font-body text-[12px] leading-relaxed text-abu">
+                                    <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-muted">
                                         {project.description}
                                     </p>
                                     {project.team_contribution ? (
-                                        <p className="mt-1 line-clamp-1 font-body text-[11px] leading-relaxed text-abu">
-                                            <span className="text-hitam">
+                                        <p className="mt-1 line-clamp-1 text-[11px] leading-relaxed text-muted">
+                                            <span className="font-semibold text-ink">
                                                 Team/partner:
                                             </span>{" "}
                                             {project.team_contribution}
                                         </p>
                                     ) : null}
-                                    <p className="mt-2 font-body text-[9px] uppercase tracking-[0.16em] text-abu">
+                                    <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.14em] text-muted">
                                         Updated {formatDate(project.updated_at)}
                                     </p>
                                 </div>
@@ -269,7 +279,7 @@ export default async function AdminPage() {
                                 <div className="flex items-center gap-2">
                                     <Link
                                         href={`/admin/${project.id}/edit`}
-                                        className="inline-flex min-h-9 items-center justify-center border border-hitam/25 px-3 py-2 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-aksen hover:bg-aksen hover:text-putih"
+                                        className="inline-flex min-h-10 items-center justify-center rounded-full border border-line bg-surface-2 px-5 py-2 text-[11px] font-semibold transition-colors hover:border-lime-600 hover:text-ink"
                                     >
                                         Edit
                                     </Link>
@@ -284,27 +294,26 @@ export default async function AdminPage() {
                 )}
             </section>
 
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
-                            <span className="mr-2">✦</span>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                            <span className="mr-2 text-lime-600">✦</span>
                             Achievements
                         </p>
-                        <h2 className="mt-2 font-display text-xl leading-tight sm:text-2xl">
+                        <h2 className="mt-2 text-2xl font-bold tracking-tight">
                             Achievements
                         </h2>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-body text-[10px] uppercase tracking-[0.16em] text-abu">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
                             {achievementsResult.achievements.length} item
                         </span>
                         <Link
                             href="/admin/achievements/new"
-                            className="inline-flex min-h-9 items-center justify-center gap-2 border border-hitam bg-hitam px-4 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-obsidian px-5 py-2.5 text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-lime hover:text-obsidian"
                         >
-                            Add Achievement{" "}
-                            <span aria-hidden="true">→</span>
+                            Add Achievement <span aria-hidden="true">→</span>
                         </Link>
                     </div>
                 </div>

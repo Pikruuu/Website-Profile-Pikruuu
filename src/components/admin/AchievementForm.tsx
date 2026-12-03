@@ -28,12 +28,12 @@ const MAX_CERTIFICATE_SIZE = 5 * 1024 * 1024;
 const CERTIFICATE_MIME_TYPE = "application/pdf";
 
 const fieldClass =
-    "w-full border border-hitam/25 bg-putih px-3 py-2.5 font-body text-sm text-hitam outline-none transition-colors placeholder:text-abu/60 focus:border-aksen";
+    "w-full border border-line bg-surface px-3 py-2.5 font-body text-sm text-hitam outline-none transition-colors placeholder:text-muted/60 focus:border-lime-600";
 const labelClass =
-    "font-body text-[10px] uppercase tracking-[0.18em] text-abu";
-const hintClass = "font-body text-[10px] leading-relaxed text-abu";
+    "font-body text-[10px] uppercase tracking-[0.18em] text-muted";
+const hintClass = "font-body text-[10px] leading-relaxed text-muted";
 const fileClass =
-    "block w-full cursor-pointer border border-hitam/25 bg-putih px-3 py-2.5 font-body text-[11px] text-abu file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-aksen";
+    "block w-full cursor-pointer border border-line bg-surface px-3 py-2.5 font-body text-[11px] text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-lime-600";
 
 export default function AchievementForm({
     mode,
@@ -110,11 +110,11 @@ export default function AchievementForm({
 
     return (
         <div className="mx-auto w-full max-w-4xl">
-            <div className="mb-6 flex flex-col gap-3 border-b border-hitam/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-6 flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <Link
                         href="/admin"
-                        className="inline-flex min-h-9 items-center justify-center gap-2 border border-hitam bg-hitam px-4 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen"
+                        className="inline-flex min-h-9 items-center justify-center gap-2 border border-hitam bg-hitam px-4 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime"
                     >
                         <span aria-hidden="true">←</span> Dashboard
                     </Link>
@@ -122,10 +122,10 @@ export default function AchievementForm({
                         {mode === "edit"
                             ? "Edit Achievement"
                             : "Add Achievement"}
-                        <span className="text-aksen">.</span>
+                        <span className="text-lime-600">.</span>
                     </h1>
                 </div>
-                <p className="max-w-md font-body text-[13px] leading-relaxed text-abu">
+                <p className="max-w-md font-body text-[13px] leading-relaxed text-muted">
                     {mode === "edit"
                         ? "Update the achievement details. The old certificate is automatically replaced if you upload a new file."
                         : "Add a title, description, team members, and upload a certificate in PDF format."}
@@ -134,7 +134,7 @@ export default function AchievementForm({
 
             <form
                 action={formAction}
-                className="border border-hitam/20 bg-putih p-5 sm:p-7"
+                className="rounded-[24px] border border-line bg-surface p-5 shadow-sm sm:p-7"
             >
                 {achievement ? (
                     <input type="hidden" name="id" value={achievement.id} />
@@ -153,7 +153,7 @@ export default function AchievementForm({
                             placeholder="1st place in a competition..."
                         />
                         {fieldError("title") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {fieldError("title")}
                             </span>
                         ) : null}
@@ -170,7 +170,7 @@ export default function AchievementForm({
                             placeholder="A short description of the achievement..."
                         />
                         {fieldError("description") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {fieldError("description")}
                             </span>
                         ) : null}
@@ -193,7 +193,7 @@ export default function AchievementForm({
                             Separate with commas. Leave empty if individual.
                         </span>
                         {fieldError("team_members") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {fieldError("team_members")}
                             </span>
                         ) : null}
@@ -201,10 +201,10 @@ export default function AchievementForm({
 
                     <div className="flex flex-col gap-3 sm:col-span-2">
                         <span className={labelClass}>Certificate PDF</span>
-                        <div className="flex min-h-24 w-full flex-col justify-center gap-2 border border-hitam/20 bg-hitam/[0.04] px-4 py-5">
+                        <div className="flex min-h-24 w-full flex-col justify-center gap-2 border border-line bg-surface-2 px-4 py-5">
                             {certificateFileName ? (
                                 <>
-                                    <p className="font-body text-[9px] uppercase tracking-[0.16em] text-abu">
+                                    <p className="font-body text-[9px] uppercase tracking-[0.16em] text-muted">
                                         File selected
                                     </p>
                                     <p className="font-body text-[12px] leading-relaxed [overflow-wrap:anywhere]">
@@ -216,12 +216,12 @@ export default function AchievementForm({
                                     href={achievement.certificate_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="w-fit border-b border-hitam/30 pb-1 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-aksen hover:text-aksen"
+                                    className="w-fit border-b border-line pb-1 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-lime-600 hover:text-lime-600"
                                 >
                                     View current certificate ↗
                                 </a>
                             ) : (
-                                <p className="font-body text-[11px] uppercase tracking-[0.14em] text-abu">
+                                <p className="font-body text-[11px] uppercase tracking-[0.14em] text-muted">
                                     No PDF certificate yet
                                 </p>
                             )}
@@ -237,7 +237,7 @@ export default function AchievementForm({
                             PDF. Maximum 5 MB.
                         </span>
                         {certificateFieldError ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {certificateFieldError}
                             </span>
                         ) : null}
@@ -262,24 +262,24 @@ export default function AchievementForm({
                             priority. Leave empty to remove the certificate.
                         </span>
                         {fieldError("certificate_url") ? (
-                            <span className="font-body text-[11px] text-aksen">
+                            <span className="font-body text-[11px] text-lime-600">
                                 {fieldError("certificate_url")}
                             </span>
                         ) : null}
                     </label>
                 </div>
 
-                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-hitam/15 pt-5 sm:flex-row sm:justify-end">
+                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
                     <Link
                         href="/admin"
-                        className="inline-flex min-h-10 items-center justify-center border border-hitam/25 px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-aksen"
+                        className="inline-flex min-h-10 items-center justify-center border border-line px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-lime-600"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         disabled={pending}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {pending
                             ? "Saving..."

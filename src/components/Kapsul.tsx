@@ -4,10 +4,8 @@ interface KapsulProps {
 
 export default function Kapsul({ deskripsi }: KapsulProps) {
     return (
-        <div className="w-fit rounded-full border border-hitam/25 px-3 py-1.5 transition-colors duration-300 hover:border-aksen hover:bg-aksen hover:text-putih">
-            <p className="font-body text-[10px] uppercase tracking-[0.14em] sm:text-xs">
-                {deskripsi}
-            </p>
-        </div>
+        <span className="inline-flex w-fit items-center rounded-full border border-line bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft transition-colors duration-300 hover:border-lime-600 hover:text-ink">
+            {deskripsi}
+        </span>
     );
 }

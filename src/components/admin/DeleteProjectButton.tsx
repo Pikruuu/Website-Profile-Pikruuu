@@ -63,14 +63,14 @@ export default function DeleteProjectButton({
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="inline-flex min-h-9 items-center justify-center border border-aksen/30 px-3 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-aksen transition-colors hover:border-aksen hover:bg-aksen hover:text-putih"
+                className="inline-flex min-h-9 items-center justify-center border border-lime-600/30 px-3 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-lime-600 transition-colors hover:border-lime-600 hover:bg-lime hover:text-obsidian"
             >
                 Delete
             </button>
 
             {open ? (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-hitam/60 p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/60 p-4"
                     role="presentation"
                     onClick={() => !pending && setOpen(false)}
                 >
@@ -78,10 +78,10 @@ export default function DeleteProjectButton({
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby={`delete-title-${id}`}
-                        className="w-full max-w-md border border-hitam/20 bg-putih p-6 shadow-[20px_20px_0_-1px_rgba(33,33,33,0.08)]"
+                        className="w-full max-w-md rounded-[24px] border border-line bg-surface p-6 shadow-lg"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
+                        <p className="font-body text-[10px] uppercase tracking-[0.22em] text-lime-600">
                             ✦ Confirmation
                         </p>
                         <h2
@@ -90,7 +90,7 @@ export default function DeleteProjectButton({
                         >
                             Delete project?
                         </h2>
-                        <p className="mt-3 font-body text-[13px] leading-relaxed text-abu">
+                        <p className="mt-3 font-body text-[13px] leading-relaxed text-muted">
                             <span className="font-body text-hitam">
                                 {title}
                             </span>{" "}
@@ -102,7 +102,7 @@ export default function DeleteProjectButton({
                                 type="button"
                                 onClick={() => setOpen(false)}
                                 disabled={pending}
-                                className="inline-flex min-h-10 items-center justify-center border border-hitam/25 px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-aksen disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex min-h-10 items-center justify-center border border-line px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-lime-600 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 Cancel
                             </button>
@@ -110,7 +110,7 @@ export default function DeleteProjectButton({
                                 type="button"
                                 onClick={handleDelete}
                                 disabled={pending}
-                                className="inline-flex min-h-10 items-center justify-center border border-aksen bg-aksen px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-hitam hover:bg-hitam disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex min-h-10 items-center justify-center border border-lime bg-lime px-4 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-obsidian transition-colors hover:border-hitam hover:bg-hitam disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {pending ? "Deleting..." : "Delete"}
                             </button>

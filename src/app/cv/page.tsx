@@ -72,12 +72,12 @@ export default async function CvPage() {
     );
 
     return (
-        <main className="min-h-dvh bg-neutral-100 font-sans text-neutral-900 print:bg-white">
+        <main className="min-h-dvh bg-canvas font-sans text-neutral-900 print:bg-white">
             <div className="mx-auto w-full max-w-[210mm] bg-white px-6 py-8 shadow-[0_18px_60px_-30px_rgba(0,0,0,0.35)] sm:px-10 sm:py-10 print:max-w-none print:px-0 print:py-0 print:shadow-none">
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-3 print:hidden">
                     <Link
                         href="/"
-                        className="inline-flex min-h-9 items-center justify-center gap-2 border border-neutral-300 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-2 text-[11px] font-semibold text-ink-soft transition-colors hover:border-lime-600 hover:text-ink print:hidden"
                     >
                         <span aria-hidden="true">←</span> Portfolio
                     </Link>

@@ -21,9 +21,9 @@ export default function Toast({ message, tone, onClose }: ToastProps) {
         <div
             role="status"
             aria-live="polite"
-            className={`fixed bottom-4 left-4 right-4 z-[60] flex items-start justify-between gap-3 border px-4 py-3 font-body text-[13px] leading-relaxed shadow-[0_18px_45px_-24px_rgba(33,33,33,0.55)] sm:left-auto sm:w-[22rem] ${
+            className={`fixed bottom-4 left-4 right-4 z-[60] flex items-start justify-between gap-3 border px-4 py-3 font-body text-[13px] leading-relaxed shadow-lg sm:left-auto sm:w-[22rem] ${
                 tone === "error"
-                    ? "border-aksen bg-putih text-aksen"
+                    ? "border-lime-600 bg-surface text-lime-600"
                     : "border-hitam bg-hitam text-putih"
             }`}
         >

@@ -30,8 +30,6 @@ export const TABS_PUBLIKASI: readonly FilterTab[] = [
     { id: "media", label: "Media" },
 ];
 
-export const FALLBACK_PROJECT_IMAGE = "/images/project1.png";
-
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
     web: "Web App",
     mobile: "Mobile App",
@@ -161,7 +159,7 @@ export function toCollectionItem(row: ProjectRow): CollectionItem {
         title: row.title,
         href: getProjectPath(row.slug),
         deskripsi: row.description,
-        photo: row.image_url ?? FALLBACK_PROJECT_IMAGE,
+        photo: row.image_url,
         category: row.category,
         projectType,
         marker: getProjectMarker(projectType),

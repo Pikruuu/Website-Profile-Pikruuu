@@ -115,7 +115,7 @@ export interface CollectionItem {
     title: string;
     href: string;
     deskripsi: string;
-    photo: string;
+    photo: string | null;
     category: ProjectCategory;
     projectType: ProjectNature;
     marker: string | null;

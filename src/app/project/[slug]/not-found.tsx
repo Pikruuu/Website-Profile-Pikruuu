@@ -2,22 +2,22 @@ import Link from "next/link";
 
 export default function ProjectNotFound() {
     return (
-        <main className="flex flex-1 items-center justify-center px-4 py-20">
-            <div className="w-full max-w-xl border border-hitam/20 bg-putih p-6 sm:p-10">
-                <p className="font-body text-[10px] uppercase tracking-[0.22em] text-aksen">
-                    <span className="mr-2">✦</span>
+        <main className="flex flex-1 items-center justify-center px-5 py-20">
+            <div className="w-full max-w-xl rounded-[28px] border border-line bg-surface p-6 shadow-md sm:p-10">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                    <span className="mr-2 text-lime-600">✦</span>
                     404 / Not found
                 </p>
-                <h1 className="mt-3 font-display text-3xl leading-tight sm:text-4xl">
-                    Project not found<span className="text-aksen">.</span>
+                <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+                    Project not found<span className="text-lime-600">.</span>
                 </h1>
-                <p className="mt-4 font-body text-[13px] leading-relaxed text-abu sm:text-sm">
-                    This page may have been moved, renamed, or removed from
-                    the portfolio.
+                <p className="mt-4 text-[13px] leading-relaxed text-muted sm:text-sm">
+                    This page may have been moved, renamed, or removed from the
+                    portfolio.
                 </p>
                 <Link
                     href="/project"
-                    className="mt-6 inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-aksen hover:bg-aksen"
+                    className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-obsidian px-6 py-3 text-[12px] font-semibold text-white transition-colors hover:bg-lime hover:text-obsidian"
                 >
                     View all projects
                     <span aria-hidden="true">→</span>
