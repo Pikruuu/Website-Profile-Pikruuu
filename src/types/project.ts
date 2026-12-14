@@ -119,6 +119,11 @@ export interface CollectionItem {
     category: ProjectCategory;
     projectType: ProjectNature;
     marker: string | null;
+    techStack?: string[];
+    periodLabel?: string;
+    statusLabel?: string;
+    featured?: boolean;
+    evidenceCount?: number;
 }
 
 export interface FilterTab {

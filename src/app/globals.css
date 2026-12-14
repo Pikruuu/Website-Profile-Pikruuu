@@ -3,74 +3,177 @@
 :root {
   color-scheme: light;
 
-  --canvas: #f5f6f8;
-  --surface: #ffffff;
-  --surface-2: #f3f4f6;
-  --ink: #0d0e10;
-  --ink-soft: #374151;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --lime: #b8f242;
-  --lime-600: #9ad624;
-  --lime-400: #cef777;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --error: #ef4444;
+  /* Wayfarer Paper (Light) */
+  --paper: #f4ebdd;
+  --cream: #faf4ea;
+  --sand: #ede2d1;
+  --cream-ink: #fff4e6;
+  --cream-soft: #d9ccb9;
+  --cream-muted: #a69888;
+  --ink: #1b1814;
+  --ink-soft: #4a4138;
+  --muted: #6e6358;
+  --night: #1d1814;
+  --card-stone: #231d18;
+  --card-stone-deep: #191410;
+  --card-stone-band: #201a15;
+  --card-stone-chip: #2e2721;
+  --dusk: #2b2a4a;
+  --terra: #a4461f;
+  --terra-lit: #e9a779;
+  --sky: #e9c9a6;
 
+  --canvas: var(--paper);
+  --surface: var(--cream);
+  --surface-2: var(--sand);
+  --line: rgba(27, 24, 20, 0.1);
+  --line-strong: rgba(27, 24, 20, 0.18);
+  --line-dark: rgba(255, 244, 230, 0.15);
+
+  /* Semantic aliases */
+  --accent: var(--terra);
+  --accent-lit: var(--terra-lit);
+  --status-ok: #16a34a;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+
+  /* Hero sky gradient (Light) */
+  --hero-from: #241d26;
+  --hero-mid: #5e3835;
+  --hero-to: #9b5a38;
+  --hero-far-ridge: #3b251e;
+  --hero-near-ridge: #1b1511;
+
+  /* CMS Neutral (Light) */
+  --cms-canvas: #f6f3ee;
+  --cms-surface: #ffffff;
+  --cms-surface-2: #ede8e0;
+  --cms-ink: #1b1814;
+  --cms-ink-soft: #5e554a;
+  --cms-muted: #7b7266;
+  --cms-line: rgba(27, 24, 20, 0.08);
+  --cms-accent: #a4461f;
+  --cms-accent-ink: #ffffff;
+  --cms-btn: #1b1814;
+  --cms-btn-ink: #ffffff;
+  --cms-danger: #dc2626;
+  --cms-sync: #16a34a;
+
+  --shadow-control: 0 1px 2px rgba(27, 24, 20, 0.05);
+  --shadow-card: 0 8px 24px rgba(27, 24, 20, 0.06);
+  --shadow-focus: 0 0 0 2px #faf4ea, 0 0 0 4px #1b1814;
+
+  /* Legacy aliases so secondary helpers don't break */
   --abu: var(--muted);
   --putih: var(--canvas);
   --hitam: var(--ink);
-  --aksen: var(--lime-600);
-  --aksen-terang: var(--lime);
+  --aksen: var(--accent);
+  --aksen-terang: var(--accent-lit);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #0a0b0d;
-  --surface: #14161a;
-  --surface-2: #1e2128;
-  --ink: #f9fafb;
-  --ink-soft: #d1d5db;
-  --muted: #9ca3af;
-  --line: #262a32;
-  --aksen: var(--lime);
-  --aksen-terang: var(--lime-400);
+  --canvas: #1d1814;
+  --surface: #241e19;
+  --surface-2: #2e2721;
+  --ink: #fff4e6;
+  --ink-soft: #d9ccb9;
+  --muted: #a69888;
+  --line: rgba(255, 244, 230, 0.094);
+  --line-strong: rgba(255, 244, 230, 0.16);
+
+  --accent: #e9a779;
+  --accent-lit: #e9a779;
+  --status-ok: #4cc38a;
+  --error: #e5484d;
+
+  /* Hero sky gradient (Night) */
+  --hero-from: #151218;
+  --hero-mid: #2b2a4a;
+  --hero-to: #1d1814;
+  --hero-far-ridge: #221916;
+  --hero-near-ridge: #1b1511;
+
+  /* CMS Neutral (Night) */
+  --cms-canvas: #161513;
+  --cms-surface: #1c1a18;
+  --cms-surface-2: #262421;
+  --cms-ink: #efe9de;
+  --cms-ink-soft: #aaa398;
+  --cms-muted: #8a847a;
+  --cms-line: rgba(239, 233, 222, 0.08);
+  --cms-accent: #e9a779;
+  --cms-accent-ink: #1b1814;
+  --cms-btn: #efe9de;
+  --cms-btn-ink: #1b1814;
+  --cms-danger: #e5484d;
+  --cms-sync: #4cc38a;
+
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-focus: 0 0 0 2px #1d1814, 0 0 0 4px #e9a779;
+
+  --aksen: var(--accent);
+  --aksen-terang: var(--accent-lit);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --canvas: #0a0b0d;
-    --surface: #14161a;
-    --surface-2: #1e2128;
-    --ink: #f9fafb;
-    --ink-soft: #d1d5db;
-    --muted: #9ca3af;
-    --line: #262a32;
-    --aksen: var(--lime);
-    --aksen-terang: var(--lime-400);
+    --canvas: #1d1814;
+    --surface: #241e19;
+    --surface-2: #2e2721;
+    --ink: #fff4e6;
+    --ink-soft: #d9ccb9;
+    --muted: #a69888;
+    --line: rgba(255, 244, 230, 0.094);
+    --line-strong: rgba(255, 244, 230, 0.16);
+
+    --accent: #e9a779;
+    --accent-lit: #e9a779;
+    --status-ok: #4cc38a;
+    --error: #e5484d;
+
+    --hero-from: #151218;
+    --hero-mid: #2b2a4a;
+    --hero-to: #1d1814;
+    --hero-far-ridge: #221916;
+    --hero-near-ridge: #1b1511;
+
+    --cms-canvas: #161513;
+    --cms-surface: #1c1a18;
+    --cms-surface-2: #262421;
+    --cms-ink: #efe9de;
+    --cms-ink-soft: #aaa398;
+    --cms-muted: #8a847a;
+    --cms-line: rgba(239, 233, 222, 0.08);
+    --cms-accent: #e9a779;
+    --cms-accent-ink: #1b1814;
+    --cms-btn: #efe9de;
+    --cms-btn-ink: #1b1814;
+    --cms-danger: #e5484d;
+    --cms-sync: #4cc38a;
+
+    --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
+    --shadow-focus: 0 0 0 2px #1d1814, 0 0 0 4px #e9a779;
+
+    --aksen: var(--accent);
+    --aksen-terang: var(--accent-lit);
   }
 }
 
 @keyframes muncul {
   0% {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(18px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes pita {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -82,26 +185,7 @@
   }
   50% {
     opacity: 0.45;
-    transform: scale(0.8);
-  }
-}
-
-@keyframes turun {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  45% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  55% {
-    transform: scaleY(1);
-    transform-origin: bottom;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
+    transform: scale(0.82);
   }
 }
 
@@ -113,48 +197,86 @@
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-lime: var(--lime);
-  --color-lime-600: var(--lime-600);
-  --color-lime-400: var(--lime-400);
-  --color-obsidian: #0d0e10;
-  --color-obsidian-700: #1e2128;
+  --color-line-strong: var(--line-strong);
+  --color-line-dark: var(--line-dark);
+
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-cream-ink: var(--cream-ink);
+  --color-cream-soft: var(--cream-soft);
+  --color-cream-muted: var(--cream-muted);
+  --color-night: var(--night);
+  --color-card-stone: var(--card-stone);
+  --color-card-stone-deep: var(--card-stone-deep);
+  --color-card-stone-band: var(--card-stone-band);
+  --color-card-stone-chip: var(--card-stone-chip);
+  --color-dusk: var(--dusk);
+  --color-terra: var(--terra);
+  --color-terra-lit: var(--terra-lit);
+  --color-accent: var(--accent);
+  --color-accent-lit: var(--accent-lit);
+  --color-status-ok: var(--status-ok);
+
+  --color-cms-canvas: var(--cms-canvas);
+  --color-cms-surface: var(--cms-surface);
+  --color-cms-surface-2: var(--cms-surface-2);
+  --color-cms-ink: var(--cms-ink);
+  --color-cms-ink-soft: var(--cms-ink-soft);
+  --color-cms-muted: var(--cms-muted);
+  --color-cms-line: var(--cms-line);
+  --color-cms-accent: var(--cms-accent);
+  --color-cms-accent-ink: var(--cms-accent-ink);
+  --color-cms-btn: var(--cms-btn);
+  --color-cms-btn-ink: var(--cms-btn-ink);
+  --color-cms-danger: var(--cms-danger);
+  --color-cms-sync: var(--cms-sync);
+
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
 
+  /* Compatibility aliases */
+  --color-lime: var(--accent);
+  --color-lime-600: var(--accent);
+  --color-lime-400: var(--accent-lit);
+  --color-obsidian: #1b1814;
+  --color-obsidian-700: #2e2721;
   --color-abu: var(--muted);
   --color-putih: var(--canvas);
   --color-hitam: var(--ink);
-  --color-aksen: var(--aksen);
-  --color-aksen-terang: var(--aksen-terang);
+  --color-aksen: var(--accent);
+  --color-aksen-terang: var(--accent-lit);
 
-  --font-display: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
-  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
 
-  --shadow-xs: 0 2px 4px rgba(13, 14, 16, 0.07);
-  --shadow-sm: 0 4px 10px rgba(13, 14, 16, 0.1);
-  --shadow-md: 0 8px 18px rgba(13, 14, 16, 0.14);
-  --shadow-lg: 0 14px 28px rgba(13, 14, 16, 0.19);
+  --shadow-xs: var(--shadow-control);
+  --shadow-sm: var(--shadow-control);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card);
 
-  --animate-masuk-mulus: muncul 0.6s ease-out both;
-  --animate-pita: pita 34s linear infinite;
+  --animate-masuk-mulus: muncul 0.55s ease-out both;
   --animate-denyut: denyut 2.4s ease-in-out infinite;
-  --animate-turun: turun 2.8s ease-in-out infinite;
 }
 
 @layer utilities {
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
-    background-size: 64px 64px;
+  .font-display {
+    font-family: var(--font-display);
   }
 
-  .text-outline {
-    -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 22%, transparent);
-    color: transparent;
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  .shadow-wayfarer {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-control {
+    box-shadow: var(--shadow-control);
   }
 
   .scrollbar-none {
@@ -177,8 +299,7 @@
   body {
     background: var(--canvas);
     color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
-      sans-serif;
+    font-family: var(--font-body);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -187,25 +308,21 @@
   input,
   textarea,
   select {
-    border-radius: 14px;
+    border-radius: 8px;
   }
 
   input::file-selector-button {
-    border-radius: 999px;
-  }
-
-  button {
-    border-radius: 999px;
+    border-radius: 6px;
   }
 
   ::selection {
-    background: var(--lime);
-    color: #0d0e10;
+    background: var(--terra);
+    color: var(--cream-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--lime-600);
-    outline-offset: 3px;
+    outline: none;
+    box-shadow: var(--shadow-focus);
   }
 }
 
@@ -226,9 +343,7 @@
   }
 
   .animate-masuk-mulus,
-  .animate-pita,
-  .animate-denyut,
-  .animate-turun {
+  .animate-denyut {
     animation: none;
   }
 }

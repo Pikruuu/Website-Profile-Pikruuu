@@ -4,23 +4,23 @@ import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/admin/actions";
 
 function LogoutSubmit() {
-    const { pending } = useFormStatus();
+  const { pending } = useFormStatus();
 
-    return (
-        <button
-            type="submit"
-            disabled={pending}
-            className="inline-flex min-h-9 items-center justify-center border border-line px-3 py-2 font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:border-lime-600 hover:bg-lime hover:text-obsidian disabled:cursor-not-allowed disabled:opacity-60"
-        >
-            {pending ? "Signing out..." : "Logout"}
-        </button>
-    );
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[8px] border border-cms-line bg-cms-surface-2 px-3.5 text-[13px] font-medium text-cms-ink transition-colors hover:border-cms-accent disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {pending ? "Signing out..." : "Log out"}
+    </button>
+  );
 }
 
 export default function LogoutButton() {
-    return (
-        <form action={logoutAction}>
-            <LogoutSubmit />
-        </form>
-    );
+  return (
+    <form action={logoutAction}>
+      <LogoutSubmit />
+    </form>
+  );
 }

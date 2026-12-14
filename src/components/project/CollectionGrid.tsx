@@ -4,49 +4,55 @@ import { KartuTipeRow } from "@/components/Kartu";
 import type { CollectionItem } from "@/lib/projects";
 
 interface CollectionGridProps {
-    items: readonly CollectionItem[];
-    emptyMessage: string;
-    onReset: () => void;
+  items: readonly CollectionItem[];
+  emptyMessage: string;
+  onReset: () => void;
 }
 
 export default function CollectionGrid({
-    items,
-    emptyMessage,
-    onReset,
+  items,
+  emptyMessage,
+  onReset,
 }: CollectionGridProps) {
-    if (items.length === 0) {
-        return (
-            <div
-                role="status"
-                className="flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-line px-6 py-12 text-center"
-            >
-                <p className="max-w-md text-[13px] leading-relaxed text-muted sm:text-sm">
-                    {emptyMessage}
-                </p>
-                <button
-                    type="button"
-                    onClick={onReset}
-                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-obsidian px-6 py-3 text-[12px] font-semibold text-white transition-colors duration-300 hover:bg-lime hover:text-obsidian"
-                >
-                    Show all
-                </button>
-            </div>
-        );
-    }
-
+  if (items.length === 0) {
     return (
-        <ul className="grid grid-cols-1 gap-3">
-            {items.map((item, index) => (
-                <KartuTipeRow
-                    key={`${item.category}-${item.id}`}
-                    photo={item.photo}
-                    nomor={String(index + 1).padStart(2, "0")}
-                    title={item.title}
-                    href={item.href}
-                    deskripsi={item.deskripsi}
-                    marker={item.marker}
-                />
-            ))}
-        </ul>
+      <div
+        role="status"
+        className="flex flex-col items-center gap-4 rounded-[12px] border border-dashed border-line bg-surface px-6 py-12 text-center"
+      >
+        <p className="max-w-md text-[14px] leading-relaxed text-muted">
+          {emptyMessage}
+        </p>
+        <button
+          type="button"
+          onClick={onReset}
+          className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-ink px-5 text-[14px] font-medium text-canvas transition-opacity duration-200 hover:opacity-90"
+        >
+          Show all
+        </button>
+      </div>
     );
+  }
+
+  return (
+    <ul className="flex flex-col gap-6">
+      {items.map((item, index) => (
+        <KartuTipeRow
+          key={`${item.category}-${item.id}`}
+          photo={item.photo}
+          nomor={String(index + 1)}
+          title={item.title}
+          href={item.href}
+          deskripsi={item.deskripsi}
+          marker={item.marker}
+          category={item.category}
+          techStack={item.techStack}
+          periodLabel={item.periodLabel}
+          statusLabel={item.statusLabel}
+          featured={item.featured}
+          evidenceCount={item.evidenceCount}
+        />
+      ))}
+    </ul>
+  );
 }

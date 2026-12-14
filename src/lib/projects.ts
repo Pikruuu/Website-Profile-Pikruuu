@@ -151,6 +151,25 @@ export function getProjectPath(slug: string): string {
     return `/project/${slug}`;
 }
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+});
+
+function formatShortPeriod(row: ProjectRow): string {
+    if (row.start_date) {
+        const d = new Date(`${row.start_date}T00:00:00`);
+        if (!Number.isNaN(d.getTime())) {
+            return shortDateFormatter.format(d);
+        }
+    }
+    const created = new Date(row.created_at);
+    return Number.isNaN(created.getTime())
+        ? String(new Date().getFullYear())
+        : String(created.getFullYear());
+}
+
 export function toCollectionItem(row: ProjectRow): CollectionItem {
     const projectType = getProjectNature(row.project_type);
 
@@ -163,6 +182,11 @@ export function toCollectionItem(row: ProjectRow): CollectionItem {
         category: row.category,
         projectType,
         marker: getProjectMarker(projectType),
+        techStack: row.tech_stack ?? [],
+        periodLabel: formatShortPeriod(row),
+        statusLabel: row.end_date ? "Completed" : "Published",
+        featured: Boolean(row.featured),
+        evidenceCount: (row.evidence ?? []).length,
     };
 }
 

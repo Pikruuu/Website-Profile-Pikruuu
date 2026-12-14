@@ -1,75 +1,84 @@
-import Icon from "@/components/Icon";
 import type { PortfolioStats } from "@/types/project";
 
 interface SumProjectProps {
-    stats: PortfolioStats;
+  stats: PortfolioStats;
 }
 
 export default function SumProject({ stats }: SumProjectProps) {
-    const summaries = [
-        {
-            icon: "projects",
-            value: String(stats.projects),
-            label: "Projects",
-            detail: "Published",
-        },
-        {
-            icon: "publications",
-            value: String(stats.publications),
-            label: "Publications",
-            detail: "Published",
-        },
-        {
-            icon: "technologies",
-            value: String(stats.technologies),
-            label: "Technologies",
-            detail: "Used",
-        },
-        {
-            icon: "calendar",
-            value: stats.since,
-            label: "Since",
-            detail: "Building solutions with dedication",
-        },
-    ] as const;
+  const summaries = [
+    {
+      label: "Projects",
+      value: String(stats.projects),
+      detail: "Published works",
+      accent: true,
+    },
+    {
+      label: "Publications",
+      value: String(stats.publications),
+      detail: "Articles & modules",
+      accent: false,
+    },
+    {
+      label: "Technologies",
+      value: String(stats.technologies),
+      detail: "Languages, frameworks & boards",
+      accent: false,
+    },
+    {
+      label: "Active since",
+      value: stats.since,
+      detail: "Telkom University Surabaya",
+      accent: false,
+    },
+  ] as const;
 
-    return (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {summaries.map((summary, index) => (
-                <div
-                    key={summary.icon}
-                    className={`flex min-w-0 flex-col justify-between rounded-[24px] border p-5 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
-                        index === 3
-                            ? "border-lime bg-lime text-obsidian shadow-md"
-                            : "border-line bg-surface text-ink"
-                    }`}
-                >
-                    <div className="flex items-center justify-between gap-2">
-                        <p
-                            className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
-                                index === 3 ? "text-obsidian/70" : "text-muted"
-                            }`}
-                        >
-                            {summary.label}
-                        </p>
-                        <Icon
-                            name={summary.icon}
-                            size={18}
-                            className={index === 3 ? "text-obsidian" : "text-lime-600"}
-                        />
-                    </div>
-                    <p className="mt-5 text-3xl font-bold leading-none tracking-tight sm:mt-6 sm:text-4xl">
-                        {summary.value}
-                    </p>
-                    <p
-                        className={`mt-2 text-[11px] leading-snug ${
-                            index === 3 ? "text-obsidian/70" : "text-muted"
-                        }`}
-                    >
-                        {summary.detail}
-                    </p>
-                </div>
-            ))}
-        </div>
-    );
+  return (
+    <>
+      {/* Mobile 2x2 Cards (matches Mobile 01 - Home) */}
+      <div className="grid grid-cols-2 gap-3 sm:hidden">
+        {summaries.map((summary) => (
+          <div
+            key={summary.label}
+            className="flex min-w-0 flex-col justify-between rounded-[12px] border border-line bg-surface p-4 shadow-control"
+          >
+            <p className="text-[12px] font-medium text-muted">
+              {summary.label}
+            </p>
+            <p
+              className={`mt-2 font-display text-[34px] font-normal leading-none tracking-[-0.02em] ${
+                summary.accent ? "text-accent" : "text-ink"
+              }`}
+            >
+              {summary.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop / Tablet 4-Column Open Editorial FactsRow */}
+      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4">
+        {summaries.map((summary) => (
+          <div
+            key={summary.label}
+            className="flex min-w-0 flex-col gap-2 py-4 sm:px-6 first:sm:pl-0 last:sm:pr-0 lg:px-6 lg:first:pl-6 lg:last:pr-6"
+          >
+            <span className="block h-px w-full bg-line" aria-hidden="true" />
+            <p className="mt-2 text-[13px] font-medium text-muted">
+              {summary.label}
+            </p>
+            <p
+              className={`font-display text-[48px] font-normal leading-[1.08] tracking-[-0.02em] ${
+                summary.accent ? "text-accent" : "text-ink"
+              }`}
+            >
+              {summary.value}
+            </p>
+            <p className="text-[14px] leading-snug text-ink-soft">
+              {summary.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }

@@ -50,6 +50,7 @@ export interface PortfolioData {
     projects: CollectionItem[];
     publications: CollectionItem[];
     selected: CollectionItem[];
+    featuredProject: CollectionItem | null;
     stats: PortfolioStats;
     technologies: string[];
 }
@@ -89,6 +90,12 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         );
     }
 
+    const sortedProjects = sortRowsByNewest(rows).filter((row) =>
+        isProjectCategory(row.category)
+    );
+    const featuredRow =
+        sortedProjects.find((row) => row.featured) ?? sortedProjects[0] ?? null;
+
     return {
         projects: rows
             .filter((row) => isProjectCategory(row.category))
@@ -97,6 +104,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
             .filter((row) => isPublicationCategory(row.category))
             .map(toCollectionItem),
         selected: sortRowsByNewest(rows).slice(0, 3).map(toCollectionItem),
+        featuredProject: featuredRow ? toCollectionItem(featuredRow) : null,
         stats: computePortfolioStats(rows),
         technologies: collectTechnologies(rows),
     };

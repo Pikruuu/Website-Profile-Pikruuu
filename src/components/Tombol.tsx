@@ -1,41 +1,41 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "./WayfarerPrimitives";
 
 interface TombolProps {
-    text: string;
-    link?: string;
-    variant?: "primary" | "secondary" | "dark";
-    className?: string;
+  text: string;
+  link?: string;
+  variant?: "primary" | "secondary" | "dark" | "cream";
+  className?: string;
 }
 
 const variants = {
-    primary: "bg-lime text-obsidian hover:bg-lime-600 shadow-sm hover:shadow-md",
-    secondary:
-        "border border-line bg-surface text-ink hover:border-lime-600 hover:bg-lime/10",
-    dark: "bg-obsidian text-white hover:bg-obsidian-700 shadow-sm hover:shadow-md",
+  cream: "bg-cream-ink text-[#1B1814] hover:opacity-90",
+  primary: "bg-accent text-white dark:text-[#1B1814] hover:opacity-90",
+  secondary:
+    "border border-line bg-surface text-ink hover:border-line-strong shadow-control",
+  dark: "bg-ink text-canvas hover:opacity-90",
 };
 
 export default function Tombol({
-    text,
-    link = "#",
-    variant = "dark",
-    className = "",
+  text,
+  link = "#",
+  variant = "dark",
+  className = "",
 }: TombolProps) {
-    const isExternal = /^https?:\/\//i.test(link);
+  const isExternal = /^https?:\/\//i.test(link);
 
-    return (
-        <Link
-            href={link}
-            target={isExternal ? "_blank" : undefined}
-            rel={isExternal ? "noopener noreferrer" : undefined}
-            className={`group inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-[13px] font-semibold transition-all duration-300 active:translate-y-px ${variants[variant]} ${className}`}
-        >
-            <span>{text}</span>
-            <span
-                aria-hidden="true"
-                className="transition-transform duration-300 group-hover:translate-x-1"
-            >
-                →
-            </span>
-        </Link>
-    );
+  return (
+    <Link
+      href={link}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      className={`group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium transition-all duration-200 active:translate-y-px ${variants[variant]} ${className}`}
+    >
+      <span>{text}</span>
+      <ArrowRightIcon
+        size={15}
+        className="transition-transform duration-200 group-hover:translate-x-1"
+      />
+    </Link>
+  );
 }

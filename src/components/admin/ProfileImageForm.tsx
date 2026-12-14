@@ -7,158 +7,145 @@ import Toast from "@/components/admin/Toast";
 import type { SettingsActionState } from "@/types/project";
 
 interface ProfileImageFormProps {
-    imageUrl: string | null;
+  imageUrl: string | null;
 }
 
 const initialState: SettingsActionState = {
-    status: "idle",
-    message: "",
-    fieldErrors: {},
+  status: "idle",
+  message: "",
+  fieldErrors: {},
 };
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = [
-    "image/png",
-    "image/jpeg",
-    "image/webp",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
 ] as const;
 const FALLBACK_IMAGE = "/images/photoCv.png";
 
-const hintClass = "font-body text-[10px] leading-relaxed text-muted";
-const fileClass =
-    "block w-full cursor-pointer border border-line bg-surface px-3 py-2.5 font-body text-[11px] text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-hitam file:px-3 file:py-1.5 file:font-body file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-putih hover:border-lime-600";
+export default function ProfileImageForm({ imageUrl }: ProfileImageFormProps) {
+  const router = useRouter();
+  const [state, formAction, pending] = useActionState(
+    updateProfileImageAction,
+    initialState
+  );
+  const [dismissedState, setDismissedState] =
+    useState<SettingsActionState | null>(null);
+  const [preview, setPreview] = useState(imageUrl ?? FALLBACK_IMAGE);
+  const [error, setError] = useState<string | null>(null);
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
 
-export default function ProfileImageForm({
-    imageUrl,
-}: ProfileImageFormProps) {
-    const router = useRouter();
-    const [state, formAction, pending] = useActionState(
-        updateProfileImageAction,
-        initialState
-    );
-    const [dismissedState, setDismissedState] =
-        useState<SettingsActionState | null>(null);
-    const [preview, setPreview] = useState(imageUrl ?? FALLBACK_IMAGE);
-    const [error, setError] = useState<string | null>(null);
-    const [objectUrl, setObjectUrl] = useState<string | null>(null);
-
-    const activeToast =
-        state.status !== "idle" && state !== dismissedState
-            ? {
-                  message: state.message,
-                  tone:
-                      state.status === "success"
-                          ? ("success" as const)
-                          : ("error" as const),
-              }
-            : null;
-
-    useEffect(() => {
-        return () => {
-            if (objectUrl) {
-                URL.revokeObjectURL(objectUrl);
-            }
-        };
-    }, [objectUrl]);
-
-    useEffect(() => {
-        if (state.status === "success") {
-            router.refresh();
+  const activeToast =
+    state.status !== "idle" && state !== dismissedState
+      ? {
+          message: state.message,
+          tone:
+            state.status === "success"
+              ? ("success" as const)
+              : ("error" as const),
         }
-    }, [state, router]);
+      : null;
 
-    const handleChange = (
-        event: React.ChangeEvent<HTMLInputElement>
-    ) => {
-        const file = event.target.files?.[0];
-
-        if (!file) {
-            setError(null);
-            return;
-        }
-
-        if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
-            setError("Photo must be in PNG, JPG, or WebP format.");
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > MAX_IMAGE_SIZE) {
-            setError("Photo size must be at most 2 MB.");
-            event.target.value = "";
-            return;
-        }
-
-        const url = URL.createObjectURL(file);
-        setObjectUrl(url);
-        setPreview(url);
-        setError(null);
+  useEffect(() => {
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
+  }, [objectUrl]);
 
-    const fieldError = (name: string): string | null =>
-        state.fieldErrors[name]?.[0] ?? null;
+  useEffect(() => {
+    if (state.status === "success") {
+      router.refresh();
+    }
+  }, [state, router]);
 
-    const imageError = error ?? fieldError("profile_image");
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
 
-    return (
-        <>
-            <form
-                action={formAction}
-                className="rounded-[24px] border border-line bg-surface p-5 shadow-sm sm:p-7"
-            >
-                <div className="grid gap-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start">
-                    <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-surface-2">
-                        <div
-                            role="img"
-                            aria-label="Profile photo preview"
-                            className="h-full w-full bg-cover bg-top"
-                            style={{
-                                backgroundImage: `url("${preview}")`,
-                            }}
-                        />
-                    </div>
+    if (!file) {
+      setError(null);
+      return;
+    }
 
-                    <div className="flex flex-col gap-3">
-                        <p className="font-body text-[12px] leading-relaxed text-muted">
-                            This single photo is used on the Home and About pages.
-                        </p>
-                        <input
-                            className={fileClass}
-                            type="file"
-                            name="profile_image"
-                            accept="image/png,image/jpeg,image/webp"
-                            onChange={handleChange}
-                        />
-                        <span className={hintClass}>
-                            PNG, JPG, or WebP. Maximum 2 MB.
-                        </span>
-                        {imageError ? (
-                            <span className="font-body text-[11px] text-lime-600">
-                                {imageError}
-                            </span>
-                        ) : null}
-                    </div>
-                </div>
+    if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+      setError("Photo must be in PNG, JPG, or WebP format.");
+      event.target.value = "";
+      return;
+    }
 
-                <div className="mt-7 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
-                    <button
-                        type="submit"
-                        disabled={pending}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 border border-hitam bg-hitam px-5 py-2.5 font-body text-[10px] uppercase tracking-[0.16em] text-putih transition-colors hover:border-lime-600 hover:bg-lime disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {pending ? "Saving..." : "Save Photo"}
-                        <span aria-hidden="true">→</span>
-                    </button>
-                </div>
-            </form>
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("Photo size must be at most 2 MB.");
+      event.target.value = "";
+      return;
+    }
 
-            {activeToast ? (
-                <Toast
-                    message={activeToast.message}
-                    tone={activeToast.tone}
-                    onClose={() => setDismissedState(state)}
-                />
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    setPreview(url);
+    setError(null);
+  };
+
+  const fieldError = (name: string): string | null =>
+    state.fieldErrors[name]?.[0] ?? null;
+
+  const imageError = error ?? fieldError("profile_image");
+
+  return (
+    <>
+      <form
+        action={formAction}
+        className="flex flex-col justify-between gap-5 rounded-[12px] border border-cms-line bg-cms-surface p-5 shadow-control sm:flex-row sm:items-center sm:p-6"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-[12px] border border-cms-line bg-cms-surface-2">
+            <div
+              role="img"
+              aria-label="Profile photo preview"
+              className="h-full w-full bg-cover bg-top"
+              style={{
+                backgroundImage: `url("${preview}")`,
+              }}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-[16px] font-semibold text-cms-ink">
+              Profile photo
+            </h2>
+            <p className="text-[13px] text-cms-ink-soft">
+              Used on the Home and About pages. PNG, JPG, or WebP up to 2 MB.
+            </p>
+            <input
+              className="mt-1 block w-full max-w-md cursor-pointer rounded-[8px] border border-cms-line bg-cms-surface-2 p-1 text-[13px] text-cms-muted file:mr-3 file:cursor-pointer file:rounded-[6px] file:border file:border-cms-line file:bg-cms-surface file:px-3 file:py-1 file:text-[13px] file:font-medium file:text-cms-ink hover:border-cms-accent"
+              type="file"
+              name="profile_image"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleChange}
+            />
+            {imageError ? (
+              <span className="text-[12px] text-cms-danger">{imageError}</span>
             ) : null}
-        </>
-    );
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-cms-accent px-4 text-[14px] font-medium text-cms-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {pending ? "Saving..." : "Save photo"}
+        </button>
+      </form>
+
+      {activeToast ? (
+        <Toast
+          message={activeToast.message}
+          tone={activeToast.tone}
+          onClose={() => setDismissedState(state)}
+        />
+      ) : null}
+    </>
+  );
 }
