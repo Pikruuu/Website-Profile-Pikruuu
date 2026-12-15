@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CardPhoto from "@/components/CardPhoto";
 import { ArrowRightIcon } from "@/components/WayfarerPrimitives";
 import {
   getCategoryLabel,
@@ -66,6 +67,7 @@ function buildTags(props: KartuProps): {
 
 function EditorialJCard(props: KartuProps) {
   const {
+    photo,
     nomor = "01",
     title,
     deskripsi,
@@ -143,7 +145,9 @@ function EditorialJCard(props: KartuProps) {
         </div>
 
         {/* Main Content Area */}
-        <div className="flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-10">
+        <div className="flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8">
+          <CardPhoto src={photo} alt={title} />
+
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             <h3 className="font-display text-[clamp(1.5rem,2.2vw,2rem)] font-normal leading-[1.18] tracking-[-0.015em] text-cream-ink transition-colors duration-200 group-hover:text-terra-lit [overflow-wrap:anywhere]">
               {title}

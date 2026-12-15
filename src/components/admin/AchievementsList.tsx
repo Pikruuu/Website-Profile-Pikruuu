@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -83,13 +84,41 @@ export default function AchievementsList({
                 key={achievement.id}
                 className="flex flex-col justify-between gap-3 rounded-[8px] border border-cms-line bg-cms-surface-2 p-4"
               >
-                <div className="min-w-0">
-                  <h3 className="truncate text-[15px] font-semibold text-cms-ink">
-                    {achievement.title}
-                  </h3>
-                  <p className="mt-1 truncate text-[13px] text-cms-ink-soft">
-                    {teamSummary}
-                  </p>
+                <div className="flex items-start gap-3.5">
+                  {achievement.thumbnail_url ? (
+                    <div className="relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded-[6px] border border-cms-line bg-cms-surface">
+                      <Image
+                        src={achievement.thumbnail_url}
+                        alt={achievement.title}
+                        width={160}
+                        height={100}
+                        sizes="80px"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="truncate text-[15px] font-semibold text-cms-ink">
+                        {achievement.title}
+                      </h3>
+                      <span
+                        className={`shrink-0 rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                          achievement.certificate_url
+                            ? "bg-cms-sync/15 text-cms-sync"
+                            : "border border-dashed border-cms-line text-cms-muted"
+                        }`}
+                      >
+                        {achievement.certificate_url
+                          ? "Certificate PDF"
+                          : "No certificate"}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[13px] text-cms-ink-soft">
+                      {teamSummary}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-end gap-2">

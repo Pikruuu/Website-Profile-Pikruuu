@@ -3,6 +3,7 @@ import AboutForm from "@/components/admin/AboutForm";
 import AchievementsList from "@/components/admin/AchievementsList";
 import DeleteProjectButton from "@/components/admin/DeleteProjectButton";
 import ProfileImageForm from "@/components/admin/ProfileImageForm";
+import ProjectThumb from "@/components/admin/ProjectThumb";
 import { ArrowRightIcon } from "@/components/WayfarerPrimitives";
 import { getAboutContent } from "@/lib/about";
 import { getAdminAchievements } from "@/lib/data/achievements";
@@ -38,6 +39,7 @@ export default async function AdminPage() {
   const aboutContent = getAboutContent(settingsResult.settings);
   const latestUpdated =
     projects.length > 0 ? formatDate(projects[0].updated_at) : "—";
+  const projectsWithPhoto = projects.filter((p) => Boolean(p.image_url)).length;
 
   const summary = [
     {
@@ -134,9 +136,14 @@ export default async function AdminPage() {
       {/* CmsProjectTable */}
       <section className="overflow-hidden rounded-[12px] border border-cms-line bg-cms-surface shadow-control">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cms-line bg-cms-surface-2 px-5 py-3.5 sm:px-6">
-          <h2 className="text-[15px] font-semibold text-cms-ink">
-            Project and publication list ({projects.length})
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-[15px] font-semibold text-cms-ink">
+              Project and publication list ({projects.length})
+            </h2>
+            <span className="rounded-[6px] border border-cms-line bg-cms-surface px-2.5 py-0.5 text-[12px] font-medium text-cms-ink-soft">
+              {projectsWithPhoto}/{projects.length} with photo
+            </span>
+          </div>
           <span className="text-[13px] text-cms-muted">
             Updated {latestUpdated}
           </span>
@@ -162,17 +169,37 @@ export default async function AdminPage() {
                 key={project.id}
                 className="flex flex-col justify-between gap-4 px-5 py-4 sm:flex-row sm:items-center sm:px-6"
               >
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[15px] font-semibold text-cms-ink">
-                    {project.title}
-                  </h3>
-                  <p className="mt-0.5 truncate text-[13px] text-cms-ink-soft">
-                    {project.description}
-                  </p>
+                <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-[8px] border border-cms-line bg-cms-surface-2 sm:w-28">
+                    <ProjectThumb
+                      src={project.image_url}
+                      alt={project.title}
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="truncate text-[15px] font-semibold text-cms-ink">
+                        {project.title}
+                      </h3>
+                      <span
+                        className={`shrink-0 rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                          project.image_url
+                            ? "bg-cms-sync/15 text-cms-sync"
+                            : "border border-dashed border-cms-line text-cms-muted"
+                        }`}
+                      >
+                        {project.image_url ? "Has photo" : "No photo"}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[13px] text-cms-ink-soft">
+                      {project.description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 sm:gap-8">
-                  <div className="flex flex-col sm:w-44">
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 sm:gap-6">
+                  <div className="flex flex-col sm:w-40">
                     <span className="text-[13px] font-medium text-cms-ink">
                       {getCategoryLabel(project.category)}
                     </span>

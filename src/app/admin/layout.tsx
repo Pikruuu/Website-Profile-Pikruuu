@@ -39,8 +39,6 @@ export default async function AdminLayout({
           <nav className="flex items-center gap-3">
             <Link
               href="/"
-              target="_blank"
-              rel="noopener noreferrer"
               className="text-[14px] font-medium text-cms-ink-soft transition-colors hover:text-cms-ink"
             >
               View site

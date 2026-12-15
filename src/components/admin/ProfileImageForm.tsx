@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { updateProfileImageAction } from "@/app/admin/settings-actions";
 import Toast from "@/components/admin/Toast";
+import { getDisplayProfileImage } from "@/lib/images";
 import type { SettingsActionState } from "@/types/project";
 
 interface ProfileImageFormProps {
@@ -22,7 +24,6 @@ const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",
   "image/webp",
 ] as const;
-const FALLBACK_IMAGE = "/images/photoCv.png";
 
 export default function ProfileImageForm({ imageUrl }: ProfileImageFormProps) {
   const router = useRouter();
@@ -32,9 +33,13 @@ export default function ProfileImageForm({ imageUrl }: ProfileImageFormProps) {
   );
   const [dismissedState, setDismissedState] =
     useState<SettingsActionState | null>(null);
-  const [preview, setPreview] = useState(imageUrl ?? FALLBACK_IMAGE);
+  const [preview, setPreview] = useState(getDisplayProfileImage(imageUrl));
+  const [hasSelectedFile, setHasSelectedFile] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
+
+  const hasCustomPhoto = Boolean(imageUrl && imageUrl.trim().length > 0);
+  const showSelectedBadge = hasSelectedFile && state.status !== "success";
 
   const activeToast =
     state.status !== "idle" && state !== dismissedState
@@ -66,6 +71,7 @@ export default function ProfileImageForm({ imageUrl }: ProfileImageFormProps) {
 
     if (!file) {
       setError(null);
+      setHasSelectedFile(false);
       return;
     }
 
@@ -84,6 +90,7 @@ export default function ProfileImageForm({ imageUrl }: ProfileImageFormProps) {
     const url = URL.createObjectURL(file);
     setObjectUrl(url);
     setPreview(url);
+    setHasSelectedFile(true);
     setError(null);
   };
 
@@ -100,20 +107,45 @@ export default function ProfileImageForm({ imageUrl }: ProfileImageFormProps) {
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
           <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-[12px] border border-cms-line bg-cms-surface-2">
-            <div
-              role="img"
-              aria-label="Profile photo preview"
-              className="h-full w-full bg-cover bg-top"
-              style={{
-                backgroundImage: `url("${preview}")`,
-              }}
-            />
+            {preview.startsWith("blob:") ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={preview}
+                alt="Profile photo preview"
+                className="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <Image
+                src={preview}
+                alt="Profile photo preview"
+                fill
+                sizes="80px"
+                className="object-cover object-top"
+              />
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <h2 className="text-[16px] font-semibold text-cms-ink">
-              Profile photo
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[16px] font-semibold text-cms-ink">
+                Profile photo
+              </h2>
+              <span
+                className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                  showSelectedBadge
+                    ? "bg-cms-accent/15 text-cms-accent"
+                    : hasCustomPhoto
+                      ? "bg-cms-sync/15 text-cms-sync"
+                      : "border border-dashed border-cms-line text-cms-muted"
+                }`}
+              >
+                {showSelectedBadge
+                  ? "New photo selected"
+                  : hasCustomPhoto
+                    ? "Uploaded"
+                    : "Default photo"}
+              </span>
+            </div>
             <p className="text-[13px] text-cms-ink-soft">
               Used on the Home and About pages. PNG, JPG, or WebP up to 2 MB.
             </p>

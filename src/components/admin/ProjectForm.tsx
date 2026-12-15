@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
@@ -79,6 +80,7 @@ export default function ProjectForm({
   );
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [dismissedState, setDismissedState] =
     useState<ProjectActionState | null>(null);
 
@@ -135,6 +137,7 @@ export default function ProjectForm({
     const url = URL.createObjectURL(file);
     setObjectUrl(url);
     setPreview(url);
+    setPreviewFailed(false);
     setImageError(null);
   };
 
@@ -646,20 +649,49 @@ export default function ProjectForm({
           </div>
 
           <div className="flex flex-col gap-2 sm:col-span-2">
-            <span className={labelClass}>Image</span>
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-cms-line bg-cms-surface-2">
-              {preview ? (
-                <div
-                  role="img"
-                  aria-label="Project image preview"
-                  className="h-full w-full bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url("${preview}")`,
-                  }}
-                />
+            <div className="flex items-center justify-between gap-2">
+              <span className={labelClass}>Image</span>
+              <span
+                className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                  preview && !previewFailed
+                    ? "bg-cms-sync/15 text-cms-sync"
+                    : previewFailed
+                      ? "bg-cms-danger/15 text-cms-danger"
+                      : "border border-dashed border-cms-line text-cms-muted"
+                }`}
+              >
+                {preview && !previewFailed
+                  ? "Has photo"
+                  : previewFailed
+                    ? "Photo file missing"
+                    : "No photo yet"}
+              </span>
+            </div>
+            <div className="relative aspect-[16/10] max-h-80 w-full overflow-hidden rounded-[8px] border border-cms-line bg-cms-surface-2">
+              {preview && !previewFailed ? (
+                preview.startsWith("blob:") ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={preview}
+                    alt="Project image preview"
+                    className="h-full w-full object-cover"
+                    onError={() => setPreviewFailed(true)}
+                  />
+                ) : (
+                  <Image
+                    src={preview}
+                    alt="Project image preview"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    className="object-cover"
+                    onError={() => setPreviewFailed(true)}
+                  />
+                )
               ) : (
                 <div className="flex h-full items-center justify-center px-4 text-center text-[13px] text-cms-muted">
-                  No image yet
+                  {previewFailed
+                    ? "Image file not found. Upload a new photo below."
+                    : "No image yet"}
                 </div>
               )}
             </div>
