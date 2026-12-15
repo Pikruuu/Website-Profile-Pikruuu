@@ -32,33 +32,35 @@ const externalLinkProps = (href: string) =>
     ? { target: "_blank", rel: "noopener noreferrer" }
     : {};
 
-function buildArtifactSteps(props: KartuProps): {
-  bandLabel: string;
-  steps: string[];
+function buildTags(props: KartuProps): {
+  label: string;
+  tags: string[];
 } {
   const { techStack, category, marker, periodLabel, evidenceCount } = props;
 
   if (techStack && techStack.length > 0) {
     return {
-      bandLabel: "Stack",
-      steps: techStack.slice(0, 4),
+      label: "Tech stack",
+      tags: techStack.slice(0, 6),
     };
   }
 
   const isPub = category ? isPublicationCategory(category) : false;
-  const steps: string[] = [];
-  if (category) steps.push(getCategoryLabel(category));
-  if (marker) steps.push(marker);
-  if (periodLabel) steps.push(periodLabel);
+  const tags: string[] = [];
+  if (category) tags.push(getCategoryLabel(category));
+  if (marker) tags.push(marker);
+  if (periodLabel) tags.push(periodLabel);
   if (evidenceCount && evidenceCount > 0) {
-    steps.push(`${evidenceCount} ${evidenceCount === 1 ? "Attachment" : "Attachments"}`);
+    tags.push(
+      `${evidenceCount} ${evidenceCount === 1 ? "Attachment" : "Attachments"}`
+    );
   } else {
-    steps.push(isPub ? "Publication" : "Case study");
+    tags.push(isPub ? "Publication" : "Case study");
   }
 
   return {
-    bandLabel: isPub ? "Highlights" : "Scope",
-    steps: steps.slice(0, 4),
+    label: isPub ? "Highlights" : "Scope",
+    tags: tags.slice(0, 4),
   };
 }
 
@@ -76,16 +78,16 @@ function EditorialJCard(props: KartuProps) {
     evidenceCount,
   } = props;
 
-  const formattedNo = `No. ${nomor.padStart(3, "0")}`;
+  const formattedNo = `No. ${nomor.padStart(2, "0")}`;
   const categoryLabel = category ? getCategoryLabel(category) : "Project";
   const isPub = category ? isPublicationCategory(category) : false;
-  const { bandLabel, steps } = buildArtifactSteps(props);
+  const { label: tagLabel, tags } = buildTags(props);
 
-  const cell3Label = isPub ? "Nature" : "Scope";
-  const cell3Value =
+  const scopeValue =
     marker ?? (featured ? "Featured" : isPub ? "Publication" : "Engineering");
-  const cell4Label = evidenceCount && evidenceCount > 0 ? "Evidence" : "Status";
-  const cell4Value =
+  const statusOrEvidenceLabel =
+    evidenceCount && evidenceCount > 0 ? "Evidence" : "Status";
+  const statusOrEvidenceValue =
     evidenceCount && evidenceCount > 0
       ? `${evidenceCount} ${evidenceCount === 1 ? "file" : "files"}`
       : statusLabel ?? "Published";
@@ -95,11 +97,11 @@ function EditorialJCard(props: KartuProps) {
       <Link
         href={href}
         {...externalLinkProps(href)}
-        className="block overflow-hidden rounded-[12px] border border-line-dark bg-card-stone text-cream-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-terra-lit/50"
+        className="block overflow-hidden rounded-[14px] border border-line-dark bg-card-stone text-cream-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-terra-lit/50"
       >
-        {/* Top 4-Cell Metadata Strip */}
-        <div className="grid grid-cols-2 bg-card-stone-deep sm:grid-cols-4">
-          <div className="flex flex-col gap-1 px-5 py-4 sm:px-6">
+        {/* Top Metadata Strip */}
+        <div className="grid grid-cols-2 border-b border-line-dark bg-card-stone-deep sm:grid-cols-4">
+          <div className="flex flex-col gap-0.5 px-5 py-3.5 sm:px-6">
             <span
               className={`text-[12px] font-medium ${
                 featured ? "text-terra-lit" : "text-cream-muted"
@@ -112,7 +114,7 @@ function EditorialJCard(props: KartuProps) {
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 border-l border-line-dark px-5 py-4 sm:px-6">
+          <div className="flex flex-col gap-0.5 border-l border-line-dark px-5 py-3.5 sm:px-6">
             <span className="text-[12px] font-medium text-cream-muted">
               Period
             </span>
@@ -121,62 +123,54 @@ function EditorialJCard(props: KartuProps) {
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 border-t border-line-dark px-5 py-4 sm:border-l sm:border-t-0 sm:px-6">
+          <div className="flex flex-col gap-0.5 border-t border-line-dark px-5 py-3.5 sm:border-l sm:border-t-0 sm:px-6">
             <span className="text-[12px] font-medium text-cream-muted">
-              {cell3Label}
+              {isPub ? "Type" : "Scope"}
             </span>
             <span className="truncate text-[14px] font-medium text-cream-ink">
-              {cell3Value}
+              {scopeValue}
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 border-l border-t border-line-dark px-5 py-4 sm:border-t-0 sm:px-6">
+          <div className="flex flex-col gap-0.5 border-l border-t border-line-dark px-5 py-3.5 sm:border-t-0 sm:px-6">
             <span className="text-[12px] font-medium text-cream-muted">
-              {cell4Label}
+              {statusOrEvidenceLabel}
             </span>
             <span className="truncate text-[14px] font-medium text-cream-ink">
-              {cell4Value}
+              {statusOrEvidenceValue}
             </span>
           </div>
         </div>
 
-        {/* Middle Artifact / Stack Pipeline Band */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line-dark bg-card-stone-band px-5 py-4 sm:px-6">
-          <span className="text-[13px] font-medium text-cream-muted">
-            {bandLabel}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {steps.map((step, idx) => (
-              <span key={`${step}-${idx}`} className="inline-flex items-center gap-2">
-                <span className="inline-flex h-8 items-center rounded-[8px] border border-line-dark bg-card-stone-chip px-3 text-[13px] font-medium text-cream-soft">
-                  {step}
-                </span>
-                {idx < steps.length - 1 ? (
-                  <ArrowRightIcon
-                    size={13}
-                    className="text-cream-muted"
-                  />
-                ) : null}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom Editorial Title + Summary + GoCircle */}
-        <div className="grid grid-cols-1 items-center gap-4 p-5 sm:p-6 lg:grid-cols-4 lg:gap-0 lg:p-0">
-          <div className="lg:col-span-2 lg:px-6 lg:py-7">
-            <h3 className="font-display text-[clamp(1.6rem,2.4vw,2.25rem)] font-normal leading-[1.12] tracking-[-0.02em] text-cream-ink transition-colors duration-200 group-hover:text-terra-lit [overflow-wrap:anywhere]">
+        {/* Main Content Area */}
+        <div className="flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-10">
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <h3 className="font-display text-[clamp(1.5rem,2.2vw,2rem)] font-normal leading-[1.18] tracking-[-0.015em] text-cream-ink transition-colors duration-200 group-hover:text-terra-lit [overflow-wrap:anywhere]">
               {title}
             </h3>
-          </div>
 
-          <div className="lg:px-6 lg:py-6">
-            <p className="line-clamp-3 text-[15px] leading-[1.47] text-cream-soft [overflow-wrap:anywhere]">
+            <p className="max-w-3xl line-clamp-3 text-[15px] leading-[1.6] text-cream-soft [overflow-wrap:anywhere]">
               {deskripsi}
             </p>
+
+            {tags.length > 0 ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-[12px] font-medium text-cream-muted">
+                  {tagLabel}:
+                </span>
+                {tags.map((tag, idx) => (
+                  <span
+                    key={`${tag}-${idx}`}
+                    className="inline-flex h-7 items-center rounded-[6px] border border-line-dark bg-card-stone-chip px-2.5 text-[12px] font-medium text-cream-soft"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-1 lg:justify-end lg:px-6 lg:py-6">
+          <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line-dark pt-4 lg:border-t-0 lg:pt-0">
             <span className="text-[14px] font-medium text-cream-ink transition-colors group-hover:text-terra-lit">
               View details
             </span>

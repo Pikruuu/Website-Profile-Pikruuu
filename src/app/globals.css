@@ -8,11 +8,11 @@
   --cream: #faf4ea;
   --sand: #ede2d1;
   --cream-ink: #fff4e6;
-  --cream-soft: #d9ccb9;
-  --cream-muted: #a69888;
+  --cream-soft: #e2d6c5;
+  --cream-muted: #b8aa99;
   --ink: #1b1814;
-  --ink-soft: #4a4138;
-  --muted: #6e6358;
+  --ink-soft: #3d352d;
+  --muted: #61574c;
   --night: #1d1814;
   --card-stone: #231d18;
   --card-stone-deep: #191410;
@@ -79,8 +79,8 @@
   --surface: #241e19;
   --surface-2: #2e2721;
   --ink: #fff4e6;
-  --ink-soft: #d9ccb9;
-  --muted: #a69888;
+  --ink-soft: #e2d6c5;
+  --muted: #b8aa99;
   --line: rgba(255, 244, 230, 0.094);
   --line-strong: rgba(255, 244, 230, 0.16);
 

@@ -2,11 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  GridHairlines,
-  SectionMarker,
-  SectionStar,
-} from "@/components/WayfarerPrimitives";
+import { GridHairlines } from "@/components/WayfarerPrimitives";
 import { getPublicProjectBySlug } from "@/lib/data/projects";
 import {
   EVIDENCE_TYPE_LABELS,
@@ -120,7 +116,6 @@ export default async function ProjectDetailPage({
           <div className="mt-10 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-soft">
-                <SectionStar />
                 <span className="font-semibold text-accent">{kindLabel}</span>
                 <span aria-hidden="true" className="text-muted">
                   •
@@ -238,10 +233,9 @@ export default async function ProjectDetailPage({
         <GridHairlines />
         <div className="relative z-10 mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12">
           <div className="max-w-3xl">
-            <SectionMarker number="01" label="Detail" />
             <h2
               id="project-about"
-              className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-tight tracking-[-0.02em] text-ink"
+              className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-tight tracking-[-0.02em] text-ink"
             >
               About this {isPublication ? "publication" : "project"}
             </h2>
@@ -260,10 +254,9 @@ export default async function ProjectDetailPage({
           <GridHairlines />
           <div className="relative z-10 mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12">
             <div className="max-w-3xl">
-              <SectionMarker number="02" label="Contribution" />
               <h2
                 id="project-contribution"
-                className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-tight tracking-[-0.02em] text-ink"
+                className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-tight tracking-[-0.02em] text-ink"
               >
                 Team / Partner
               </h2>
@@ -282,13 +275,9 @@ export default async function ProjectDetailPage({
         <GridHairlines />
         <div className="relative z-10 mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12">
           <div>
-            <SectionMarker
-              number={project.team_contribution ? "03" : "02"}
-              label="Attachments"
-            />
             <h2
               id="project-evidence"
-              className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-tight tracking-[-0.02em] text-ink"
+              className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-tight tracking-[-0.02em] text-ink"
             >
               Evidence
             </h2>

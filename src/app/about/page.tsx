@@ -1,7 +1,7 @@
 import Image from "next/image";
 import ToolkitBoard from "@/components/ToolkitBoard";
+import Tombol from "@/components/Tombol";
 import {
-  GridHairlines,
   SectionHead,
   UnderlinedLink,
 } from "@/components/WayfarerPrimitives";
@@ -14,23 +14,29 @@ import type { AchievementRow } from "@/types/project";
 
 export const dynamic = "force-dynamic";
 
+function extractAchievementYear(achievement: AchievementRow): string {
+  const titleYear = achievement.title.match(/\b(20\d{2})\b/)?.[1];
+  if (titleYear) return titleYear;
+  const createdYear = new Date(achievement.created_at).getFullYear();
+  return Number.isFinite(createdYear) ? String(createdYear) : "2025";
+}
+
 function AchievementCard({ achievement }: { achievement: AchievementRow }) {
-  const year = new Date(achievement.created_at).getFullYear();
-  const displayYear = Number.isFinite(year) ? year : 2025;
+  const displayYear = extractAchievementYear(achievement);
 
   return (
-    <li className="flex flex-col justify-between gap-4 rounded-[16px] border border-line bg-surface p-6 shadow-wayfarer sm:p-7">
+    <li className="flex flex-col justify-between gap-5 rounded-[16px] border border-line bg-surface p-6 shadow-control sm:p-7">
       <div className="flex flex-col gap-3">
         <p className="text-[13px] font-medium text-accent">
-          Milestone &nbsp;•&nbsp; {displayYear}
+          Award &nbsp;•&nbsp; {displayYear}
         </p>
 
-        <h3 className="font-display text-[28px] font-normal leading-[1.15] tracking-[-0.015em] text-ink [overflow-wrap:anywhere]">
+        <h3 className="font-display text-[24px] font-normal leading-[1.2] tracking-[-0.015em] text-ink sm:text-[26px] [overflow-wrap:anywhere]">
           {achievement.title}
         </h3>
 
         {achievement.description ? (
-          <p className="text-[15px] leading-[1.5] text-ink-soft">
+          <p className="text-[15px] leading-[1.6] text-ink-soft">
             {achievement.description}
           </p>
         ) : null}
@@ -40,9 +46,9 @@ function AchievementCard({ achievement }: { achievement: AchievementRow }) {
         <div className="h-px w-full bg-line" />
 
         {achievement.team_members.length > 0 ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <p className="text-[12px] font-medium text-muted">Team members</p>
-            <p className="text-[14px] leading-[1.5] text-ink">
+            <p className="text-[14px] leading-[1.55] text-ink">
               {achievement.team_members.join("  •  ")}
             </p>
           </div>
@@ -69,94 +75,119 @@ export default async function About() {
   const aboutImage = getDisplayProfileImage(settings.profile_image_url);
 
   const details = [
-    { label: "Name", value: about.name },
+    { label: "Full name", value: about.name },
     { label: "Education", value: about.education },
-    { label: "Location", value: about.location },
-    { label: "Email", value: about.email },
+    { label: "Location", value: `${about.location}, Indonesia` },
+    { label: "Email", value: about.email, href: `mailto:${about.email}` },
   ] as const;
+
+  const focusAreas = [
+    "Artificial Intelligence",
+    "Computer Vision",
+    "IoT & Robotics",
+    "Full-stack Web",
+  ];
 
   return (
     <main className="flex flex-1 flex-col bg-canvas">
       {/* 01 About Intro */}
-      <section className="relative overflow-hidden py-12 sm:py-16 lg:py-20">
-        <GridHairlines />
-        <div className="relative z-10 mx-auto flex w-full max-w-[84rem] flex-col gap-10 px-5 sm:px-8 lg:px-12">
-          <SectionHead
-            number="01"
-            label="About"
-            titleAs="h1"
-            title={about.name}
-            description="Information Technology student at Telkom University turning research into working software and hardware."
-          />
+      <section className="py-12 sm:py-16">
+        <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
+          <SectionHead titleAs="h1" title={about.name} />
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[400px_1fr]">
-            {/* AboutPortrait Card */}
-            <div className="flex flex-col gap-4 rounded-[16px] border border-line bg-surface p-5 shadow-wayfarer sm:p-6">
+          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[340px_1fr]">
+            {/* Balanced AboutPortrait Card */}
+            <div className="flex flex-col justify-between gap-4 rounded-[16px] border border-line bg-surface p-5 shadow-control">
               <div className="flex items-center justify-between text-[12px] font-medium">
                 <span className="text-muted">Profile</span>
                 <span className="text-accent">{about.location}, ID</span>
               </div>
 
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-surface-2">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-[12px] bg-surface-2 lg:max-w-none">
                 <Image
                   src={aboutImage}
                   alt={`Photo of ${about.name}`}
                   fill
-                  sizes="(max-width: 1024px) 100vw, 400px"
+                  sizes="(max-width: 1024px) 300px, 340px"
                   className="object-cover object-top"
                   priority
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[13px] font-medium">
-                <span className="text-ink">5th Semester &nbsp;•&nbsp; B.IT</span>
-                <span className="text-accent">Available</span>
+              <div className="flex flex-col gap-1 border-t border-line pt-3">
+                <div className="flex items-center justify-between text-[13px] font-medium">
+                  <span className="text-ink">5th Semester &nbsp;•&nbsp; B.IT</span>
+                  <span className="inline-flex items-center gap-1.5 text-accent">
+                    <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
+                    Available
+                  </span>
+                </div>
+                <p className="text-[12px] text-muted">
+                  Open to research &amp; engineering roles
+                </p>
               </div>
-              <p className="text-[12px] text-muted">
-                Open to research &amp; engineering roles
-              </p>
             </div>
 
-            {/* AboutBioCard */}
-            <div className="flex flex-col gap-5 rounded-[16px] border border-line bg-surface p-6 shadow-wayfarer sm:p-8">
-              <p className="text-[15px] leading-[1.6] text-ink sm:text-[16px]">
-                {about.summary}
-              </p>
+            {/* Balanced AboutBioCard matching Portrait height */}
+            <div className="flex flex-col justify-between gap-6 rounded-[16px] border border-line bg-surface p-6 shadow-control sm:p-8">
+              <div className="flex flex-col gap-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">
+                  Personal profile
+                </p>
+                <p className="text-[15px] leading-[1.7] text-ink sm:text-[16px]">
+                  {about.summary}
+                </p>
 
-              <dl className="flex flex-col">
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {focusAreas.map((area) => (
+                    <span
+                      key={area}
+                      className="inline-flex h-8 items-center rounded-[8px] border border-line bg-surface-2 px-3 text-[13px] font-medium text-ink-soft"
+                    >
+                      {area}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <dl className="flex flex-col border-t border-line">
                 {details.map((detail) => (
                   <div
                     key={detail.label}
-                    className="grid grid-cols-1 gap-1 border-t border-line py-3.5 sm:grid-cols-[140px_1fr] sm:items-center sm:gap-6"
+                    className="grid grid-cols-1 gap-1 border-b border-line py-3.5 sm:grid-cols-[130px_1fr] sm:items-center sm:gap-6"
                   >
                     <dt className="text-[13px] font-medium text-muted">
                       {detail.label}
                     </dt>
-                    <dd className="text-[15px] text-ink [overflow-wrap:anywhere]">
-                      {detail.value}
+                    <dd className="text-[15px] font-medium text-ink [overflow-wrap:anywhere]">
+                      {"href" in detail && detail.href ? (
+                        <a
+                          href={detail.href}
+                          className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                        >
+                          {detail.value}
+                        </a>
+                      ) : (
+                        detail.value
+                      )}
                     </dd>
                   </div>
                 ))}
               </dl>
+
+              <div className="flex flex-wrap items-center gap-5 pt-1">
+                <Tombol text="View projects" link="/project" variant="dark" />
+                <UnderlinedLink href="/cv">Download CV</UnderlinedLink>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 02 Toolkit Board */}
-      <section className="relative overflow-hidden py-12 sm:py-16 lg:py-20">
-        <GridHairlines />
-        <div className="relative z-10 mx-auto flex w-full max-w-[84rem] flex-col gap-10 px-5 sm:px-8 lg:px-12">
-          <SectionHead
-            number="02"
-            label="Toolkit"
-            title={
-              technologies.length > 0
-                ? `${technologies.length} technologies in production`
-                : "Technologies in production"
-            }
-            description="Languages, frameworks, and embedded hardware used to build and deploy current projects."
-          />
+      <section className="border-t border-line py-14 sm:py-16">
+        <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
+          <SectionHead title="Technical skills & stack" />
 
           {technologies.length > 0 ? (
             <ToolkitBoard technologies={technologies} />
@@ -169,15 +200,9 @@ export default async function About() {
       </section>
 
       {/* 03 Achievements */}
-      <section className="relative overflow-hidden pb-20 pt-12 sm:pb-24 sm:pt-16">
-        <GridHairlines />
-        <div className="relative z-10 mx-auto flex w-full max-w-[84rem] flex-col gap-10 px-5 sm:px-8 lg:px-12">
-          <SectionHead
-            number="03"
-            label="Achievements"
-            title="Awards and collaborative milestones"
-            description="Recognitions earned alongside multidisciplinary teams at Telkom University."
-          />
+      <section className="border-t border-line py-14 sm:py-20">
+        <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
+          <SectionHead title="Awards & achievements" />
 
           {achievements.length > 0 ? (
             <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">

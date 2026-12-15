@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { SectionMarker } from "@/components/WayfarerPrimitives";
 
 export default function ProjectNotFound() {
   return (
     <main className="flex flex-1 items-center justify-center bg-canvas px-5 py-20">
       <div className="w-full max-w-xl rounded-[16px] border border-line bg-surface p-6 shadow-wayfarer sm:p-10">
-        <SectionMarker number="404" label="Not found" />
-        <h1 className="mt-4 font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+        <h1 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
           Project not found
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">

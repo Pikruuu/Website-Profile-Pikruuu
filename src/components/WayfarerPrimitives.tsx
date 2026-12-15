@@ -1,21 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function SectionStar({ className = "text-accent" }: { className?: string }) {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="currentColor"
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-    >
-      <path d="M6 0L7.32 4.68L12 6L7.32 7.32L6 12L4.68 7.32L0 6L4.68 4.68Z" />
-    </svg>
-  );
-}
-
 export function ArrowRightIcon({
   size = 16,
   className = "",
@@ -69,36 +54,7 @@ export function ArrowUpIcon({
 }
 
 export function GridHairlines() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-1/2 w-full max-w-[84rem] -translate-x-1/2 px-5 sm:px-8 lg:px-12"
-    >
-      <div className="relative h-full w-full">
-        <span className="absolute inset-y-0 left-0 w-px bg-line" />
-        <span className="absolute inset-y-0 left-1/4 hidden w-px bg-line lg:block" />
-        <span className="absolute inset-y-0 left-1/2 w-px bg-line" />
-        <span className="absolute inset-y-0 left-3/4 hidden w-px bg-line lg:block" />
-        <span className="absolute inset-y-0 right-0 w-px bg-line" />
-      </div>
-    </div>
-  );
-}
-
-export function SectionMarker({
-  number,
-  label,
-}: {
-  number: string;
-  label: string;
-}) {
-  return (
-    <div className="inline-flex items-center gap-2 text-[12px] font-medium leading-4">
-      <SectionStar />
-      <span className="font-semibold text-accent">{number}</span>
-      <span className="text-ink-soft">{label}</span>
-    </div>
-  );
+  return null;
 }
 
 export function UnderlinedLink({
@@ -138,49 +94,44 @@ export function UnderlinedLink({
 }
 
 interface SectionHeadProps {
-  number: string;
-  label: string;
   title: string;
   titleAs?: "h1" | "h2";
+  size?: "main" | "section" | "sub";
   titleId?: string;
-  description?: string;
   action?: ReactNode;
 }
 
 export function SectionHead({
-  number,
-  label,
   title,
   titleAs = "h2",
+  size,
   titleId,
-  description,
   action,
 }: SectionHeadProps) {
   const HeadingTag = titleAs;
+  const resolvedSize = size ?? (titleAs === "h1" ? "main" : "section");
+
+  const headingSizeClass =
+    resolvedSize === "main"
+      ? "text-[clamp(2.35rem,3.8vw,3.35rem)] leading-[1.08] tracking-[-0.025em]"
+      : resolvedSize === "sub"
+        ? "text-[clamp(1.35rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.015em]"
+        : "text-[clamp(1.85rem,3vw,2.6rem)] leading-[1.12] tracking-[-0.02em]";
+
+  const wrapperPadding = resolvedSize === "sub" ? "pb-4" : "pb-5";
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-0">
-      <div className="lg:pr-6">
-        <SectionMarker number={number} label={label} />
-      </div>
+    <div
+      className={`flex flex-col gap-3 border-b border-line ${wrapperPadding} sm:flex-row sm:items-end sm:justify-between sm:gap-8`}
+    >
+      <HeadingTag
+        id={titleId}
+        className={`font-display font-normal text-ink ${headingSizeClass}`}
+      >
+        {title}
+      </HeadingTag>
 
-      <div className="lg:col-span-2 lg:px-6">
-        <HeadingTag
-          id={titleId}
-          className="font-display text-[clamp(2rem,3.4vw,3rem)] font-normal leading-[1.08] tracking-[-0.02em] text-ink"
-        >
-          {title}
-        </HeadingTag>
-      </div>
-
-      <div className="flex flex-col gap-4 lg:pl-6">
-        {description ? (
-          <p className="text-[15px] leading-[1.47] text-ink-soft">
-            {description}
-          </p>
-        ) : null}
-        {action}
-      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 }
@@ -192,7 +143,7 @@ export function HeroMountains() {
         aria-hidden="true"
         viewBox="0 0 1440 500"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] w-full sm:h-[66%]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] w-full sm:h-[64%]"
       >
         <path
           d="M0 130 C201.6 50 345.6 150 547.2 80 C662.4 40 720 0 806.4 0 C921.6 0 1065.6 120 1238.4 70 C1339.2 40 1396.8 80 1440 60 L1440 500 L0 500 Z"

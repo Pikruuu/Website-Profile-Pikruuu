@@ -35,7 +35,7 @@ export default function CollectionGrid({
   }
 
   return (
-    <ul className="flex flex-col gap-6">
+    <ul className="flex flex-col gap-5">
       {items.map((item, index) => (
         <KartuTipeRow
           key={`${item.category}-${item.id}`}

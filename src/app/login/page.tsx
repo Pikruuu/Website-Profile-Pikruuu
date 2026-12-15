@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import LoginForm from "@/app/login/LoginForm";
 import ThemeToggle from "@/components/ThemeToggle";
-import { GridHairlines, SectionMarker } from "@/components/WayfarerPrimitives";
+import { GridHairlines } from "@/components/WayfarerPrimitives";
 import { isAdminEmail } from "@/lib/admin";
 import { getSessionUser } from "@/lib/auth";
 
@@ -41,10 +41,6 @@ export default async function LoginPage() {
 
       <div className="relative z-10 flex flex-1 items-center justify-center px-5 py-10 sm:py-16">
         <div className="w-full max-w-md">
-          <div className="mb-4">
-            <SectionMarker number="CMS" label="Dashboard access" />
-          </div>
-
           <div className="rounded-[16px] border border-line bg-surface p-6 shadow-wayfarer sm:p-8">
             <h1 className="font-display text-3xl font-normal tracking-tight text-ink">
               Sign in

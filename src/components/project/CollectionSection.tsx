@@ -1,16 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { GridHairlines, SectionHead } from "@/components/WayfarerPrimitives";
+import { SectionHead } from "@/components/WayfarerPrimitives";
 import CollectionGrid from "@/components/project/CollectionGrid";
 import FilterTabs from "@/components/project/FilterTabs";
 import { useFilterParam } from "@/components/project/useFilterParam";
 import type { CollectionItem, FilterTab } from "@/lib/projects";
 
 interface CollectionSectionProps {
-  sectionNumber?: string;
   heading: string;
-  description?: string;
   tabs: readonly FilterTab[];
   items: readonly CollectionItem[];
   paramKey: string;
@@ -18,9 +16,7 @@ interface CollectionSectionProps {
 }
 
 export default function CollectionSection({
-  sectionNumber = "01",
   heading,
-  description,
   tabs,
   items,
   paramKey,
@@ -43,16 +39,13 @@ export default function CollectionSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="relative overflow-hidden py-10 sm:py-14"
+      className="border-t border-line py-12 sm:py-16"
     >
-      <GridHairlines />
-      <div className="relative z-10 mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-6 px-5 sm:px-8 lg:px-12">
         <SectionHead
-          number={sectionNumber}
-          label="Collection"
+          size="sub"
           titleId={headingId}
           title={`${heading} (${items.length})`}
-          description={description}
         />
 
         <FilterTabs
