@@ -212,13 +212,6 @@ export default function Navbar() {
               </Link>
             );
           })}
-          <Link
-            href="/admin"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center justify-between rounded-[8px] px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:bg-surface-2/60 hover:text-ink"
-          >
-            <span>Dashboard CMS</span>
-          </Link>
         </div>
       </div>
     </header>
