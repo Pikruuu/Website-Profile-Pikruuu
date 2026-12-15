@@ -209,8 +209,7 @@ export default async function ProjectDetailPage({
                   </div>
                 )}
                 <span className="absolute left-4 top-4 rounded-full bg-night/85 px-3 py-1 text-[12px] font-medium text-cream-ink backdrop-blur-sm">
-                  {projectMarker ??
-                    (project.featured ? "Featured" : kindLabel)}
+                  {projectMarker ?? kindLabel}
                 </span>
               </div>
               <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
@@ -294,7 +293,7 @@ export default async function ProjectDetailPage({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface px-5 py-4 shadow-control transition-all duration-200 hover:-translate-y-0.5 hover:border-accent"
+                    className="group flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface px-5 py-4 shadow-control transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-accent"
                   >
                     <span className="min-w-0">
                       <span className="block text-[12px] font-medium text-accent">

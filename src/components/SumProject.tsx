@@ -41,7 +41,7 @@ export default function SumProject({ stats }: SumProjectProps) {
         >
           <p className="text-[13px] font-medium text-muted">{summary.label}</p>
           <p
-            className={`font-display text-[36px] font-normal leading-none tracking-[-0.02em] sm:text-[44px] ${
+            className={`font-display text-[36px] font-normal leading-none tracking-[-0.02em] tabular-nums sm:text-[44px] ${
               summary.accent ? "text-accent" : "text-ink"
             }`}
           >

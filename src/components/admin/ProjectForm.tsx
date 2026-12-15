@@ -376,23 +376,6 @@ export default function ProjectForm({
             ) : null}
           </label>
 
-          <label className="flex items-center gap-3 rounded-[8px] border border-cms-line bg-cms-surface-2 px-3.5 py-3">
-            <input
-              type="checkbox"
-              name="featured"
-              defaultChecked={project?.featured ?? false}
-              className="h-4 w-4 accent-[var(--cms-accent)]"
-            />
-            <span>
-              <span className="block text-[13px] font-medium text-cms-ink">
-                Featured
-              </span>
-              <span className="block text-[12px] text-cms-muted">
-                Mark as a featured project.
-              </span>
-            </span>
-          </label>
-
           {usesTechStack(category) ? (
             <div className="flex flex-col gap-4 rounded-[8px] border border-cms-line bg-cms-surface-2 p-4 sm:col-span-2">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">

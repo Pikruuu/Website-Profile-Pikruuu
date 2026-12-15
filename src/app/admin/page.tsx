@@ -9,10 +9,7 @@ import { getAboutContent } from "@/lib/about";
 import { getAdminAchievements } from "@/lib/data/achievements";
 import { getAdminProjects } from "@/lib/data/projects";
 import { getAdminSiteSettings } from "@/lib/data/settings";
-import {
-  computePortfolioStats,
-  getCategoryLabel,
-} from "@/lib/projects";
+import { computePortfolioStats, getCategoryLabel } from "@/lib/projects";
 
 export const dynamic = "force-dynamic";
 
@@ -114,7 +111,7 @@ export default async function AdminPage() {
               {item.label}
             </p>
             <p
-              className={`font-display text-[34px] font-normal leading-none tracking-[-0.02em] ${
+              className={`font-display text-[34px] font-normal leading-none tracking-[-0.02em] tabular-nums ${
                 item.accent ? "text-cms-accent" : "text-cms-ink"
               }`}
             >
@@ -135,12 +132,12 @@ export default async function AdminPage() {
 
       {/* CmsProjectTable */}
       <section className="overflow-hidden rounded-[12px] border border-cms-line bg-cms-surface shadow-control">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cms-line bg-cms-surface-2 px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cms-line bg-cms-surface-2 px-5 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-[15px] font-semibold text-cms-ink">
               Project and publication list ({projects.length})
             </h2>
-            <span className="rounded-[6px] border border-cms-line bg-cms-surface px-2.5 py-0.5 text-[12px] font-medium text-cms-ink-soft">
+            <span className="rounded-[6px] border border-cms-line bg-cms-surface px-3 py-0.5 text-[12px] font-medium tabular-nums text-cms-ink-soft">
               {projectsWithPhoto}/{projects.length} with photo
             </span>
           </div>
@@ -192,7 +189,7 @@ export default async function AdminPage() {
                         {project.image_url ? "Has photo" : "No photo"}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[13px] text-cms-ink-soft">
+                    <p className="mt-1 truncate text-[13px] text-cms-ink-soft">
                       {project.description}
                     </p>
                   </div>

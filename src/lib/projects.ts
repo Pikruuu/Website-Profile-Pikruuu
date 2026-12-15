@@ -185,7 +185,6 @@ export function toCollectionItem(row: ProjectRow): CollectionItem {
         techStack: row.tech_stack ?? [],
         periodLabel: formatShortPeriod(row),
         statusLabel: row.end_date ? "Completed" : "Published",
-        featured: Boolean(row.featured),
         evidenceCount: (row.evidence ?? []).length,
     };
 }

@@ -84,7 +84,7 @@ export default function AchievementsList({
                 key={achievement.id}
                 className="flex flex-col justify-between gap-3 rounded-[8px] border border-cms-line bg-cms-surface-2 p-4"
               >
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start gap-4">
                   {achievement.thumbnail_url ? (
                     <div className="relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded-[6px] border border-cms-line bg-cms-surface">
                       <Image

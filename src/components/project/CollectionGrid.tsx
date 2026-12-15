@@ -49,7 +49,6 @@ export default function CollectionGrid({
           techStack={item.techStack}
           periodLabel={item.periodLabel}
           statusLabel={item.statusLabel}
-          featured={item.featured}
           evidenceCount={item.evidenceCount}
         />
       ))}

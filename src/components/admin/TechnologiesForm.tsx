@@ -183,7 +183,7 @@ export default function TechnologiesForm({
             />
             {statusLabel}
           </span>
-          <span className="text-[12px] text-cms-muted">
+          <span className="text-[12px] tabular-nums text-cms-muted">
             {technologies.length}/{MAX_ITEMS}
           </span>
         </div>
@@ -193,10 +193,10 @@ export default function TechnologiesForm({
             {technologies.map((technology, index) => (
               <li
                 key={`${technology}-${index}`}
-                className="group flex min-w-0 items-center justify-between gap-2 rounded-[8px] border border-cms-line bg-cms-surface px-3.5 py-2.5 shadow-control"
+                className="group flex min-w-0 items-center justify-between gap-2 rounded-[8px] border border-cms-line bg-cms-surface px-4 py-2 shadow-control"
               >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <span className="text-[12px] font-medium text-cms-muted">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="text-[12px] font-medium tabular-nums text-cms-muted">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 text-[14px] font-medium text-cms-ink [overflow-wrap:anywhere]">
@@ -208,7 +208,7 @@ export default function TechnologiesForm({
                   onClick={() => removeTechnology(index)}
                   disabled={isPending}
                   aria-label={`Delete ${technology}`}
-                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-base leading-none text-cms-muted transition-colors hover:text-cms-danger disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-base leading-none text-cms-muted transition-colors hover:text-cms-danger disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   ×
                 </button>

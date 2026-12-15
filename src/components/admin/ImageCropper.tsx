@@ -131,7 +131,7 @@ export default function ImageCropper({
                         />
                     </>
                 ) : (
-                    <div className="flex h-full items-center justify-center px-4 text-center font-body text-[11px] uppercase tracking-[0.14em] text-muted">
+                    <div className="flex h-full items-center justify-center px-4 text-center font-body text-[13px] font-medium text-cms-muted">
                         {emptyLabel}
                     </div>
                 )}

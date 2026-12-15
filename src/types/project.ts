@@ -122,7 +122,6 @@ export interface CollectionItem {
     techStack?: string[];
     periodLabel?: string;
     statusLabel?: string;
-    featured?: boolean;
     evidenceCount?: number;
 }
 

@@ -131,7 +131,7 @@ export default async function About() {
             {/* Balanced AboutBioCard matching Portrait height */}
             <div className="flex flex-col justify-between gap-6 rounded-[16px] border border-line bg-surface p-6 shadow-control sm:p-8">
               <div className="flex flex-col gap-4">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">
+                <p className="text-[13px] font-medium text-accent">
                   Personal profile
                 </p>
                 <p className="text-[15px] leading-[1.7] text-ink sm:text-[16px]">
@@ -154,7 +154,7 @@ export default async function About() {
                 {details.map((detail) => (
                   <div
                     key={detail.label}
-                    className="grid grid-cols-1 gap-1 border-b border-line py-3.5 sm:grid-cols-[130px_1fr] sm:items-center sm:gap-6"
+                    className="grid grid-cols-1 gap-1 border-b border-line py-3 sm:grid-cols-[130px_1fr] sm:items-center sm:gap-6"
                   >
                     <dt className="text-[13px] font-medium text-muted">
                       {detail.label}

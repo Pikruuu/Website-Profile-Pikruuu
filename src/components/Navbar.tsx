@@ -52,7 +52,7 @@ export default function Navbar() {
           onClick={() => setMenuOpen(false)}
         >
           <span
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[12px] font-bold tracking-tight transition-transform duration-200 group-hover:scale-105 ${
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[12px] font-semibold ${
               darkHeaderSurface
                 ? "bg-cream-ink text-[#1B1814]"
                 : "bg-ink text-canvas"
@@ -61,7 +61,7 @@ export default function Navbar() {
             MF
           </span>
           <span
-            className={`truncate font-body text-[15px] font-medium tracking-[-0.01em] ${
+            className={`truncate font-body text-[15px] font-medium ${
               darkHeaderSurface ? "text-cream-ink" : "text-ink"
             }`}
           >
@@ -106,14 +106,14 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-3">
           <span
             className={`hidden items-center gap-2 text-[13px] font-medium md:inline-flex ${
               darkHeaderSurface ? "text-cream-soft" : "text-ink-soft"
             }`}
           >
             <span
-              className={`h-2 w-2 animate-denyut rounded-full ${
+              className={`h-2 w-2 rounded-full ${
                 darkHeaderSurface ? "bg-[#4CC38A]" : "bg-status-ok"
               }`}
             />
@@ -165,7 +165,7 @@ export default function Navbar() {
 
           <a
             href={`mailto:${EMAIL}`}
-            className={`inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-opacity duration-200 hover:opacity-90 ${
+            className={`inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] ${
               darkHeaderSurface
                 ? "bg-cream-ink text-[#1B1814]"
                 : "bg-ink text-canvas"
@@ -196,7 +196,7 @@ export default function Navbar() {
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex items-center justify-between rounded-[8px] px-3.5 py-2.5 text-[15px] font-medium transition-colors ${
+                className={`flex items-center justify-between rounded-[8px] px-4 py-2 text-[15px] font-medium transition-colors ${
                   isActive
                     ? "bg-surface-2 text-ink"
                     : "text-ink-soft hover:bg-surface-2/60 hover:text-ink"
@@ -215,7 +215,7 @@ export default function Navbar() {
           <Link
             href="/admin"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center justify-between rounded-[8px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft transition-colors hover:bg-surface-2/60 hover:text-ink"
+            className="flex items-center justify-between rounded-[8px] px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:bg-surface-2/60 hover:text-ink"
           >
             <span>Dashboard CMS</span>
           </Link>

@@ -246,7 +246,7 @@ export default function ToolkitBoard({
   return (
     <div className="flex flex-col gap-6">
       {/* Mobile 2-column selectable chip grid */}
-      <ul className="grid grid-cols-2 gap-2.5 md:hidden">
+      <ul className="grid grid-cols-2 gap-3 md:hidden">
         {items.map((item, idx) => {
           const isSelected = idx === selectedIndex;
           return (
@@ -255,7 +255,7 @@ export default function ToolkitBoard({
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 aria-pressed={isSelected}
-                className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border px-3.5 text-[13px] font-medium transition-colors ${
+                className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border px-4 text-[13px] font-medium transition-colors ${
                   isSelected
                     ? "border-accent bg-surface text-ink shadow-control"
                     : "border-line bg-surface/60 text-ink-soft"
@@ -263,7 +263,7 @@ export default function ToolkitBoard({
               >
                 <span className="truncate">{item.title}</span>
                 <span
-                  className={`shrink-0 text-[12px] ${
+                  className={`shrink-0 text-[12px] tabular-nums ${
                     isSelected ? "font-semibold text-accent" : "text-muted"
                   }`}
                 >
@@ -291,7 +291,7 @@ export default function ToolkitBoard({
                 }`}
               >
                 <span
-                  className={`text-[12px] font-semibold ${
+                  className={`text-[12px] font-semibold tabular-nums ${
                     isSelected ? "text-accent" : "text-ink"
                   }`}
                 >
@@ -300,7 +300,7 @@ export default function ToolkitBoard({
 
                 <div className="flex h-[118px] w-5 items-end overflow-hidden rounded-[4px] bg-surface-2">
                   <span
-                    className={`block w-full transition-all duration-300 ${
+                    className={`block w-full transition-[background-color,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isSelected
                         ? "bg-accent"
                         : "bg-muted/80 group-hover:bg-ink-soft"
@@ -324,7 +324,7 @@ export default function ToolkitBoard({
       {/* Selected Technology Detail Card */}
       <div className="grid grid-cols-1 items-center gap-6 rounded-[16px] border border-line bg-surface p-6 shadow-control lg:grid-cols-12 lg:gap-10 lg:p-8">
         <div className="flex flex-col gap-2 lg:col-span-5">
-          <p className="text-[13px] font-medium text-accent">
+          <p className="text-[13px] font-medium tabular-nums text-accent">
             Selected skill &nbsp;•&nbsp; {active.level}% proficiency
           </p>
           <h3 className="font-display text-[clamp(1.85rem,3vw,2.75rem)] font-normal leading-[1.12] tracking-[-0.02em] text-ink">

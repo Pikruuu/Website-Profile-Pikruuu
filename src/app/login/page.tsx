@@ -21,7 +21,7 @@ export default async function LoginPage() {
 
       <div className="relative z-10 mx-auto flex h-20 w-full max-w-[84rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-ink text-[12px] font-bold tracking-tight text-canvas">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-ink text-[12px] font-semibold text-canvas">
             MF
           </span>
           <span className="text-[15px] font-medium text-ink">

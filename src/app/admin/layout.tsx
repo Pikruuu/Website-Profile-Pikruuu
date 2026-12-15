@@ -17,10 +17,10 @@ export default async function AdminLayout({
       <header className="sticky top-0 z-40 border-b border-cms-line bg-cms-canvas/95 backdrop-blur-md">
         <div className="mx-auto flex h-20 w-full max-w-[84rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <Link href="/admin" className="flex min-w-0 items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-cms-btn text-[12px] font-bold tracking-tight text-cms-btn-ink">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-cms-btn text-[12px] font-semibold text-cms-btn-ink">
               MF
             </span>
-            <span className="truncate text-[16px] font-semibold tracking-[-0.01em] text-cms-ink">
+            <span className="truncate text-[16px] font-semibold text-cms-ink">
               Portfolio CMS
             </span>
           </Link>

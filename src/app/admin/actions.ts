@@ -119,10 +119,6 @@ const projectFormSchema = z
             .optional()
             .transform((value) => (value && value.length > 0 ? value : null)),
         evidence: z.string().max(60000).optional().default("[]"),
-        featured: z.preprocess(
-            (value) => value === "on" || value === "true",
-            z.boolean()
-        ),
     })
     .refine(
         (data) =>
@@ -146,7 +142,6 @@ interface ParsedProject {
     end_date: string | null;
     team_contribution: string | null;
     evidence: ProjectEvidence[];
-    featured: boolean;
 }
 
 type ParseResult =
@@ -277,7 +272,6 @@ function parseProjectForm(formData: FormData): ParseResult {
             end_date: parsed.data.end_date,
             team_contribution: parsed.data.team_contribution,
             evidence,
-            featured: parsed.data.featured,
         },
     };
 }
@@ -418,6 +412,7 @@ export async function createProjectAction(
 
         const payload: ProjectInsert = {
             ...parsed.data,
+            featured: false,
             image_url: uploaded?.publicUrl ?? null,
         };
 
