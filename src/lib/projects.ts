@@ -10,6 +10,7 @@ import {
     type ProjectKind,
     type ProjectNature,
     type ProjectRow,
+    type TechnologyUsage,
 } from "@/types/project";
 
 export type { CollectionItem, FilterTab } from "@/types/project";
@@ -114,6 +115,75 @@ export function collectTechnologies(
     return [...seen.values()].sort((a, b) =>
         a.localeCompare(b, undefined, { sensitivity: "base" })
     );
+}
+
+/**
+ * Counts how many projects use each technology and computes usage percentages
+ * against all projects that carry or support a tech stack.
+ */
+export function collectTechnologyUsage(
+    rows: readonly ProjectRow[]
+): TechnologyUsage[] {
+    const eligibleRows = rows.filter(
+        (row) => isProjectCategory(row.category) || row.tech_stack.length > 0
+    );
+    const totalProjects = eligibleRows.length;
+
+    if (totalProjects === 0) {
+        return [];
+    }
+
+    const usageMap = new Map<
+        string,
+        { name: string; count: number; projects: string[] }
+    >();
+
+    eligibleRows.forEach((row) => {
+        const seenInRow = new Set<string>();
+
+        row.tech_stack.forEach((technology) => {
+            const value = technology.trim();
+
+            if (!value) {
+                return;
+            }
+
+            const key = value.toLowerCase();
+
+            if (seenInRow.has(key)) {
+                return;
+            }
+
+            seenInRow.add(key);
+
+            const existing = usageMap.get(key);
+
+            if (existing) {
+                existing.count += 1;
+                existing.projects.push(row.title);
+            } else {
+                usageMap.set(key, {
+                    name: value,
+                    count: 1,
+                    projects: [row.title],
+                });
+            }
+        });
+    });
+
+    return [...usageMap.values()]
+        .map((entry) => ({
+            name: entry.name,
+            count: entry.count,
+            totalProjects,
+            percentage: Math.round((entry.count / totalProjects) * 100),
+            projects: entry.projects,
+        }))
+        .sort(
+            (a, b) =>
+                b.count - a.count ||
+                a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        );
 }
 
 export function isProjectCategory(category: ProjectCategory): boolean {

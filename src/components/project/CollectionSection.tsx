@@ -13,6 +13,9 @@ interface CollectionSectionProps {
   items: readonly CollectionItem[];
   paramKey: string;
   emptyMessage: string;
+  titleAs?: "h1" | "h2";
+  headingSize?: "main" | "section" | "sub";
+  showTopBorder?: boolean;
 }
 
 export default function CollectionSection({
@@ -21,6 +24,9 @@ export default function CollectionSection({
   items,
   paramKey,
   emptyMessage,
+  titleAs = "h2",
+  headingSize = "sub",
+  showTopBorder = true,
 }: CollectionSectionProps) {
   const validIds = useMemo(() => tabs.map((tab) => tab.id), [tabs]);
   const [activeTab, changeTab] = useFilterParam(paramKey, validIds);
@@ -39,11 +45,12 @@ export default function CollectionSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="border-t border-line py-12 sm:py-16"
+      className={`${showTopBorder ? "border-t border-line " : ""}py-12 sm:py-16`}
     >
       <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-6 px-5 sm:px-8 lg:px-12">
         <SectionHead
-          size="sub"
+          titleAs={titleAs}
+          size={headingSize}
           titleId={headingId}
           title={`${heading} (${items.length})`}
         />

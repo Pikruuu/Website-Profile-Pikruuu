@@ -137,6 +137,14 @@ export interface PortfolioStats {
     since: string;
 }
 
+export interface TechnologyUsage {
+    name: string;
+    count: number;
+    totalProjects: number;
+    percentage: number;
+    projects: string[];
+}
+
 export interface ProjectActionState {
     status: "idle" | "success" | "error";
     message: string;

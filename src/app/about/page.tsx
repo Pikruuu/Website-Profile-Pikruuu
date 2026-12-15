@@ -1,4 +1,5 @@
 import Image from "next/image";
+import SumProject from "@/components/SumProject";
 import ToolkitBoard from "@/components/ToolkitBoard";
 import Tombol from "@/components/Tombol";
 import {
@@ -71,7 +72,7 @@ export default async function About() {
     getPortfolioData(),
   ]);
   const about = getAboutContent(settings);
-  const { technologies } = portfolio;
+  const { technologyUsage, stats } = portfolio;
   const aboutImage = getDisplayProfileImage(settings.profile_image_url);
 
   const details = [
@@ -184,13 +185,25 @@ export default async function About() {
         </div>
       </section>
 
-      {/* 02 Toolkit Board */}
+      {/* 02 Portfolio Summary */}
+      <section
+        className="border-t border-line py-14 sm:py-16"
+        aria-label="Portfolio summary"
+      >
+        <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
+          <SectionHead title="Projects & publications" />
+
+          <SumProject stats={stats} />
+        </div>
+      </section>
+
+      {/* 03 Toolkit Board */}
       <section className="border-t border-line py-14 sm:py-16">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
           <SectionHead title="Technical skills & stack" />
 
-          {technologies.length > 0 ? (
-            <ToolkitBoard technologies={technologies} />
+          {technologyUsage.length > 0 ? (
+            <ToolkitBoard technologies={technologyUsage} />
           ) : (
             <p className="rounded-[12px] border border-dashed border-line bg-surface px-6 py-12 text-center text-[14px] text-muted">
               The technology list has not been filled in yet.
@@ -199,7 +212,7 @@ export default async function About() {
         </div>
       </section>
 
-      {/* 03 Achievements */}
+      {/* 04 Achievements */}
       <section className="border-t border-line py-14 sm:py-20">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
           <SectionHead title="Awards & achievements" />

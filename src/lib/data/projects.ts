@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import {
     collectTechnologies,
+    collectTechnologyUsage,
     computePortfolioStats,
     isProjectCategory,
     isPublicationCategory,
@@ -13,6 +14,7 @@ import type {
     CollectionItem,
     PortfolioStats,
     ProjectRow,
+    TechnologyUsage,
 } from "@/types/project";
 
 export const PROJECTS_CACHE_TAG = "portfolio-projects";
@@ -52,6 +54,7 @@ export interface PortfolioData {
     selected: CollectionItem[];
     stats: PortfolioStats;
     technologies: string[];
+    technologyUsage: TechnologyUsage[];
 }
 
 export async function getPublicProjectBySlug(
@@ -99,6 +102,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         selected: sortRowsByNewest(rows).slice(0, 3).map(toCollectionItem),
         stats: computePortfolioStats(rows),
         technologies: collectTechnologies(rows),
+        technologyUsage: collectTechnologyUsage(rows),
     };
 }
 

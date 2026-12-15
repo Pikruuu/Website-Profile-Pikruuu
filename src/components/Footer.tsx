@@ -7,7 +7,6 @@ const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/project", label: "Project" },
-  { href: "/admin", label: "Dashboard CMS" },
 ];
 
 const CONNECT_ITEMS = [
@@ -155,13 +154,12 @@ export default function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t border-cream-ink/10 pt-5 text-[13px] text-cream-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             <Link
-              href="/login"
-              aria-label="Login"
+              href="/admin"
+              aria-label="Dashboard CMS"
               className="cursor-default transition-colors hover:text-cream-ink"
             >
-              ©
-            </Link>{" "}
-            {year} Muhammad Fikri Al Fathoni
+              © {year} Muhammad Fikri Al Fathoni
+            </Link>
           </p>
 
           <p className="text-cream-muted">Next.js &amp; Tailwind</p>
