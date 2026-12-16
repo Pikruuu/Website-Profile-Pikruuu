@@ -10,18 +10,17 @@ import {
 } from "@/app/admin/actions";
 import Toast, { type ToastTone } from "@/components/admin/Toast";
 import {
-  CATEGORY_LABELS,
   EVIDENCE_TYPE_LABELS,
   PROJECT_NATURE_LABELS,
+  buildCategoryMap,
   getProjectNature,
   slugify,
   usesTechStack,
 } from "@/lib/projects";
 import {
   EVIDENCE_TYPE_IDS,
-  PROJECT_CATEGORY_IDS,
   PROJECT_NATURE_IDS,
-  PUBLICATION_CATEGORY_IDS,
+  type CategoryRow,
   type ProjectActionState,
   type ProjectEvidence,
   type ProjectNature,
@@ -31,7 +30,9 @@ import {
 interface ProjectFormProps {
   mode: "create" | "edit";
   project?: ProjectRow;
+  categories: CategoryRow[];
   technologies: string[];
+  roles: string[];
 }
 
 const initialState: ProjectActionState = {
@@ -52,17 +53,203 @@ const fieldClass =
 const labelClass = "text-[13px] font-medium text-cms-ink-soft";
 const hintClass = "text-[12px] leading-relaxed text-cms-muted";
 
+interface TaxonomyTagSelectorProps {
+  id: string;
+  name: string;
+  label: string;
+  description: string;
+  placeholder: string;
+  emptyLabel: string;
+  maxItems: number;
+  selected: string[];
+  suggestions: string[];
+  onChange: (next: string[]) => void;
+  serverError: string | null;
+}
+
+function TaxonomyTagSelector({
+  id,
+  name,
+  label,
+  description,
+  placeholder,
+  emptyLabel,
+  maxItems,
+  selected,
+  suggestions,
+  onChange,
+  serverError,
+}: TaxonomyTagSelectorProps) {
+  const [input, setInput] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const available = suggestions.filter(
+    (option) =>
+      !selected.some((item) => item.toLowerCase() === option.toLowerCase())
+  );
+
+  const addItem = (raw: string) => {
+    const value = raw.trim();
+
+    if (!value) {
+      setError(`${label} item cannot be empty.`);
+      return;
+    }
+
+    if (value.length > 50) {
+      setError(`${label} item must be at most 50 characters.`);
+      return;
+    }
+
+    if (selected.length >= maxItems) {
+      setError(`Maximum of ${maxItems} items.`);
+      return;
+    }
+
+    if (selected.some((item) => item.toLowerCase() === value.toLowerCase())) {
+      setError("Already added.");
+      return;
+    }
+
+    onChange([...selected, value]);
+    setInput("");
+    setError(null);
+  };
+
+  const removeItem = (value: string) => {
+    onChange(selected.filter((item) => item !== value));
+  };
+
+  const listId = `${id}-suggestions`;
+
+  return (
+    <div className="flex flex-col gap-4 rounded-[8px] border border-cms-line bg-cms-surface-2 p-4 sm:col-span-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <span className={labelClass}>{label}</span>
+          <p className={`${hintClass} mt-1`}>{description}</p>
+        </div>
+        <span className="text-[12px] font-medium text-cms-muted">
+          {selected.length}/{maxItems}
+        </span>
+      </div>
+
+      {selected.length > 0 ? (
+        <ul className="flex flex-wrap gap-2">
+          {selected.map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-2 rounded-[6px] border border-cms-line bg-cms-surface px-3 py-1"
+            >
+              <span className="text-[13px] font-medium text-cms-ink">
+                {item}
+              </span>
+              <button
+                type="button"
+                onClick={() => removeItem(item)}
+                aria-label={`Delete ${item}`}
+                className="flex h-4 w-4 cursor-pointer items-center justify-center text-sm leading-none text-cms-muted transition-colors hover:text-cms-danger"
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-[8px] border border-dashed border-cms-line px-4 py-4 text-center text-[13px] text-cms-muted">
+          {emptyLabel}
+        </p>
+      )}
+
+      {available.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {available.slice(0, 12).map((item) => (
+            <button
+              key={item}
+              type="button"
+              disabled={selected.length >= maxItems}
+              onClick={() => addItem(item)}
+              className="inline-flex h-7 cursor-pointer items-center rounded-[6px] border border-dashed border-cms-line bg-cms-surface/70 px-2.5 text-[12px] font-medium text-cms-ink-soft transition-colors hover:border-cms-accent hover:text-cms-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              + {item}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={id} className={labelClass}>
+          Add {label.toLowerCase()}
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id={id}
+            className={`${fieldClass} bg-cms-surface`}
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value);
+              setError(null);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                addItem(input);
+              }
+            }}
+            maxLength={50}
+            list={listId}
+            placeholder={placeholder}
+            autoComplete="off"
+            disabled={selected.length >= maxItems}
+          />
+          <button
+            type="button"
+            onClick={() => addItem(input)}
+            disabled={selected.length >= maxItems || input.trim().length === 0}
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-cms-line bg-cms-surface px-4 text-[13px] font-medium text-cms-ink transition-colors hover:border-cms-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Add
+          </button>
+        </div>
+        <datalist id={listId}>
+          {available.map((item) => (
+            <option key={item} value={item} />
+          ))}
+        </datalist>
+        {error ? (
+          <span className="text-[12px] text-cms-danger">{error}</span>
+        ) : null}
+      </div>
+
+      <input type="hidden" name={name} value={selected.join(", ")} />
+
+      {serverError ? (
+        <span className="text-[12px] text-cms-danger">{serverError}</span>
+      ) : null}
+    </div>
+  );
+}
+
 export default function ProjectForm({
   mode,
   project,
+  categories,
   technologies,
+  roles: availableRoles,
 }: ProjectFormProps) {
   const router = useRouter();
   const action = mode === "edit" ? updateProjectAction : createProjectAction;
   const [state, formAction, pending] = useActionState(action, initialState);
+  const categoryMap = buildCategoryMap(categories);
+  const projectCategories = categories.filter((c) => c.kind === "project");
+  const publicationCategories = categories.filter(
+    (c) => c.kind === "publication"
+  );
   const [title, setTitle] = useState(project?.title ?? "");
   const [slug, setSlug] = useState(project?.slug ?? "");
-  const [category, setCategory] = useState(project?.category ?? "web");
+  const [category, setCategory] = useState(
+    project?.category ?? categories[0]?.slug ?? "web"
+  );
   const [projectNature, setProjectNature] = useState<ProjectNature>(
     getProjectNature(project?.project_type)
   );
@@ -72,8 +259,9 @@ export default function ProjectForm({
   const [techStack, setTechStack] = useState<string[]>(
     project?.tech_stack ?? []
   );
-  const [technologyInput, setTechnologyInput] = useState("");
-  const [technologyError, setTechnologyError] = useState<string | null>(null);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(
+    project?.roles ?? []
+  );
   const [slugEdited, setSlugEdited] = useState(mode === "edit");
   const [preview, setPreview] = useState<string | null>(
     project?.image_url ?? null
@@ -168,49 +356,6 @@ export default function ProjectForm({
     setEvidence((current) => current.filter((item) => item.id !== id));
   };
 
-  const availableTechnologies = technologies.filter(
-    (technology) =>
-      !techStack.some(
-        (selected) => selected.toLowerCase() === technology.toLowerCase()
-      )
-  );
-
-  const addTechnology = (value: string) => {
-    const technology = value.trim();
-
-    if (!technology) {
-      setTechnologyError("Technology name cannot be empty.");
-      return;
-    }
-
-    if (technology.length > 40) {
-      setTechnologyError("Technology name must be at most 40 characters.");
-      return;
-    }
-
-    if (techStack.length >= 20) {
-      setTechnologyError("Maximum of 20 technologies per project.");
-      return;
-    }
-
-    if (
-      techStack.some(
-        (item) => item.toLowerCase() === technology.toLowerCase()
-      )
-    ) {
-      setTechnologyError("Technology already added.");
-      return;
-    }
-
-    setTechStack((current) => [...current, technology]);
-    setTechnologyInput("");
-    setTechnologyError(null);
-  };
-
-  const removeTechnology = (value: string) => {
-    setTechStack((current) => current.filter((item) => item !== value));
-  };
-
   return (
     <div className="mx-auto w-full max-w-4xl">
       <div className="mb-6 flex flex-col gap-3 pb-4 sm:flex-row sm:items-end sm:justify-between">
@@ -293,16 +438,16 @@ export default function ProjectForm({
               required
             >
               <optgroup label="Project">
-                {PROJECT_CATEGORY_IDS.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {CATEGORY_LABELS[cat]}
+                {projectCategories.map((cat) => (
+                  <option key={cat.slug} value={cat.slug}>
+                    {cat.label}
                   </option>
                 ))}
               </optgroup>
               <optgroup label="Publications">
-                {PUBLICATION_CATEGORY_IDS.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {CATEGORY_LABELS[cat]}
+                {publicationCategories.map((cat) => (
+                  <option key={cat.slug} value={cat.slug}>
+                    {cat.label}
                   </option>
                 ))}
               </optgroup>
@@ -376,129 +521,105 @@ export default function ProjectForm({
             ) : null}
           </label>
 
-          {usesTechStack(category) ? (
-            <div className="flex flex-col gap-4 rounded-[8px] border border-cms-line bg-cms-surface-2 p-4 sm:col-span-2">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <span className={labelClass}>Tech stack</span>
-                  <p className={`${hintClass} mt-1`}>
-                    Type a new technology or pick from ones already used by
-                    other projects.
-                  </p>
-                </div>
-                <span className="text-[12px] font-medium text-cms-muted">
-                  {techStack.length}/20
-                </span>
-              </div>
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>Live / External URL (optional)</span>
+            <input
+              className={fieldClass}
+              type="url"
+              name="demo_url"
+              defaultValue={project?.demo_url ?? ""}
+              maxLength={500}
+              placeholder="https://..."
+            />
+            {firstFieldError("demo_url") ? (
+              <span className="text-[12px] text-cms-danger">
+                {firstFieldError("demo_url")}
+              </span>
+            ) : null}
+          </label>
 
-              {techStack.length > 0 ? (
-                <ul className="flex flex-wrap gap-2">
-                  {techStack.map((technology) => (
-                    <li
-                      key={technology}
-                      className="flex items-center gap-2 rounded-[6px] border border-cms-line bg-cms-surface px-3 py-1"
-                    >
-                      <span className="text-[13px] font-medium text-cms-ink">
-                        {technology}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeTechnology(technology)}
-                        aria-label={`Delete ${technology}`}
-                        className="flex h-4 w-4 cursor-pointer items-center justify-center text-sm leading-none text-cms-muted transition-colors hover:text-cms-danger"
-                      >
-                        ×
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="rounded-[8px] border border-dashed border-cms-line px-4 py-4 text-center text-[13px] text-cms-muted">
-                  No technologies selected yet.
-                </p>
-              )}
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>GitHub / Repository URL (optional)</span>
+            <input
+              className={fieldClass}
+              type="url"
+              name="repo_url"
+              defaultValue={project?.repo_url ?? ""}
+              maxLength={500}
+              placeholder="https://github.com/..."
+            />
+            {firstFieldError("repo_url") ? (
+              <span className="text-[12px] text-cms-danger">
+                {firstFieldError("repo_url")}
+              </span>
+            ) : null}
+          </label>
 
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="technology-input" className={labelClass}>
-                  Add technology
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="technology-input"
-                    className={`${fieldClass} bg-cms-surface`}
-                    value={technologyInput}
-                    onChange={(event) => {
-                      setTechnologyInput(event.target.value);
-                      setTechnologyError(null);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        addTechnology(technologyInput);
-                      }
-                    }}
-                    maxLength={40}
-                    list="technology-suggestions"
-                    placeholder="Type a technology, e.g. Next.js"
-                    autoComplete="off"
-                    disabled={techStack.length >= 20}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => addTechnology(technologyInput)}
-                    disabled={
-                      techStack.length >= 20 ||
-                      technologyInput.trim().length === 0
-                    }
-                    className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-cms-line bg-cms-surface px-4 text-[13px] font-medium text-cms-ink transition-colors hover:border-cms-accent disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Add
-                  </button>
-                </div>
-                <datalist id="technology-suggestions">
-                  {availableTechnologies.map((technology) => (
-                    <option key={technology} value={technology} />
-                  ))}
-                </datalist>
-                {technologyError ? (
-                  <span className="text-[12px] text-cms-danger">
-                    {technologyError}
-                  </span>
-                ) : null}
-                <p className={hintClass}>
-                  New technologies are automatically saved to the project and
-                  become suggestions for other projects.
-                </p>
-              </div>
+          <TaxonomyTagSelector
+            id="role-input"
+            name="roles"
+            label="Roles"
+            description="Pick or type your role(s) in this project or publication. Shown on About role breakdown."
+            placeholder="Type a role, e.g. AI Engineer"
+            emptyLabel="No roles selected yet."
+            maxItems={10}
+            selected={selectedRoles}
+            suggestions={availableRoles}
+            onChange={setSelectedRoles}
+            serverError={firstFieldError("roles")}
+          />
 
-              <input
-                type="hidden"
-                name="tech_stack"
-                value={techStack.join(", ")}
-              />
-
-              {firstFieldError("tech_stack") ? (
-                <span className="text-[12px] text-cms-danger">
-                  {firstFieldError("tech_stack")}
-                </span>
-              ) : null}
-            </div>
+          {usesTechStack(category, categoryMap) ? (
+            <TaxonomyTagSelector
+              id="technology-input"
+              name="tech_stack"
+              label="Tech stack"
+              description="Type a new technology or pick from ones stored in Supabase."
+              placeholder="Type a technology, e.g. Next.js"
+              emptyLabel="No technologies selected yet."
+              maxItems={20}
+              selected={techStack}
+              suggestions={technologies}
+              onChange={setTechStack}
+              serverError={firstFieldError("tech_stack")}
+            />
           ) : null}
 
           <label className="flex flex-col gap-1.5 sm:col-span-2">
-            <span className={labelClass}>Description</span>
+            <span className={labelClass}>Card summary (Description)</span>
             <textarea
-              className={`${fieldClass} min-h-28 resize-y`}
+              className={`${fieldClass} min-h-24 resize-y`}
               name="description"
               defaultValue={project?.description ?? ""}
               required
               maxLength={2000}
-              rows={5}
-              placeholder="Tell the story of this project briefly."
+              rows={4}
+              placeholder="Short summary shown on project cards and previews."
             />
             {firstFieldError("description") ? (
               <span className="text-[12px] text-cms-danger">
                 {firstFieldError("description")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5 sm:col-span-2">
+            <span className={labelClass}>README (Markdown, optional)</span>
+            <textarea
+              className={`${fieldClass} min-h-36 resize-y font-mono text-[13px]`}
+              name="readme_md"
+              defaultValue={project?.readme_md ?? ""}
+              maxLength={50000}
+              rows={7}
+              placeholder="# Overview&#10;Write full architecture notes, highlights, or markdown README here..."
+            />
+            <span className={hintClass}>
+              Supports Markdown headings, lists, bold/italic, inline code, links,
+              and code blocks on the project detail page.
+            </span>
+            {firstFieldError("readme_md") ? (
+              <span className="text-[12px] text-cms-danger">
+                {firstFieldError("readme_md")}
               </span>
             ) : null}
           </label>
@@ -581,9 +702,10 @@ export default function ProjectForm({
                           }
                           maxLength={120}
                           required
-                          placeholder="Certificate, report, documentation..."
+                          placeholder="Evidence title"
                         />
                       </label>
+
                       <label className="flex flex-col gap-1.5">
                         <span className={labelClass}>Type</span>
                         <select
@@ -591,14 +713,13 @@ export default function ProjectForm({
                           value={item.type}
                           onChange={(event) =>
                             updateEvidence(item.id, {
-                              type: event.target
-                                .value as ProjectEvidence["type"],
+                              type: event.target.value as ProjectEvidence["type"],
                             })
                           }
                         >
-                          {EVIDENCE_TYPE_IDS.map((type) => (
-                            <option key={type} value={type}>
-                              {EVIDENCE_TYPE_LABELS[type]}
+                          {EVIDENCE_TYPE_IDS.map((typeId) => (
+                            <option key={typeId} value={typeId}>
+                              {EVIDENCE_TYPE_LABELS[typeId]}
                             </option>
                           ))}
                         </select>
@@ -606,7 +727,7 @@ export default function ProjectForm({
                     </div>
 
                     <label className="mt-3 flex flex-col gap-1.5">
-                      <span className={labelClass}>URL</span>
+                      <span className={labelClass}>Link</span>
                       <input
                         className={`${fieldClass} bg-cms-surface`}
                         type="url"

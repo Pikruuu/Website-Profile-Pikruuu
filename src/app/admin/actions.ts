@@ -4,24 +4,32 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import {
+    STORAGE_BUCKET,
+    actionErrorMessage,
+    fieldErrorsFromZod,
+    getFormFile,
+    getOrCreateProfileId,
+    removeStorageFile,
+} from "@/lib/admin-helpers";
 import { requireAdminAction } from "@/lib/auth";
 import { PROJECTS_CACHE_TAG } from "@/lib/data/projects";
-import { slugify } from "@/lib/projects";
+import { ROLES_CACHE_TAG, TECH_STACK_CACHE_TAG } from "@/lib/data/settings";
+import { getProjectKind, slugify } from "@/lib/projects";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
-    CATEGORY_IDS,
     EVIDENCE_TYPE_IDS,
     PROJECT_NATURE_IDS,
     type ProjectActionState,
     type ProjectEvidence,
     type ProjectInsert,
+    type ProjectKind,
     type ProjectNature,
     type ProjectRow,
     type ProjectUpdate,
     type UploadedImage,
 } from "@/types/project";
 
-const BUCKET = "project-images";
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = [
     "image/png",
@@ -66,6 +74,17 @@ const optionalDateSchema = z
         "Invalid end date."
     );
 
+const optionalUrlSchema = z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null))
+    .refine(
+        (value) => value === null || /^https?:\/\/\S+$/i.test(value),
+        "URL must start with http:// or https://."
+    );
+
 const evidenceItemSchema = z.object({
     id: z
         .string()
@@ -107,9 +126,22 @@ const projectFormSchema = z
             .trim()
             .min(10, "Description must be at least 10 characters.")
             .max(2000, "Description must be at most 2000 characters."),
-        category: z.enum(CATEGORY_IDS),
+        readme_md: z
+            .string()
+            .trim()
+            .max(50000, "README must be at most 50,000 characters.")
+            .optional()
+            .transform((value) => (value && value.length > 0 ? value : null)),
+        category: z
+            .string()
+            .trim()
+            .min(1, "Category is required.")
+            .max(60, "Category slug is too long."),
         project_type: z.enum(PROJECT_NATURE_IDS).optional().default("real"),
         tech_stack: z.string().max(1000).optional().default(""),
+        roles: z.string().max(1000).optional().default(""),
+        demo_url: optionalUrlSchema,
+        repo_url: optionalUrlSchema,
         start_date: startDateSchema,
         end_date: optionalDateSchema,
         team_contribution: z
@@ -132,12 +164,17 @@ const projectFormSchema = z
     );
 
 interface ParsedProject {
+    kind: ProjectKind;
     title: string;
     slug: string;
     description: string;
+    readme_md: string | null;
     category: ProjectRow["category"];
     project_type: ProjectNature;
     tech_stack: string[];
+    roles: string[];
+    demo_url: string | null;
+    repo_url: string | null;
     start_date: string;
     end_date: string | null;
     team_contribution: string | null;
@@ -148,24 +185,7 @@ type ParseResult =
     | { ok: true; data: ParsedProject }
     | { ok: false; state: ProjectActionState };
 
-function errorMessage(error: unknown): string {
-    return error instanceof Error
-        ? error.message
-        : "An error occurred. Please try again.";
-}
-
-function fieldErrorsFromZod(error: z.ZodError): Record<string, string[]> {
-    const result: Record<string, string[]> = {};
-
-    error.issues.forEach((issue) => {
-        const key = String(issue.path[0] ?? "form");
-        result[key] = [...(result[key] ?? []), issue.message];
-    });
-
-    return result;
-}
-
-function parseTechStack(value: string): string[] {
+function parseList(value: string, maxItems: number): string[] {
     const seen = new Set<string>();
 
     return value
@@ -181,7 +201,7 @@ function parseTechStack(value: string): string[] {
             seen.add(key);
             return true;
         })
-        .slice(0, 20);
+        .slice(0, maxItems);
 }
 
 function parseProjectForm(formData: FormData): ParseResult {
@@ -262,24 +282,23 @@ function parseProjectForm(formData: FormData): ParseResult {
     return {
         ok: true,
         data: {
+            kind: getProjectKind(parsed.data.category),
             title: parsed.data.title,
             slug,
             description: parsed.data.description,
+            readme_md: parsed.data.readme_md,
             category: parsed.data.category,
             project_type: parsed.data.project_type,
-            tech_stack: parseTechStack(parsed.data.tech_stack),
+            tech_stack: parseList(parsed.data.tech_stack, 20),
+            roles: parseList(parsed.data.roles, 10),
+            demo_url: parsed.data.demo_url,
+            repo_url: parsed.data.repo_url,
             start_date: parsed.data.start_date,
             end_date: parsed.data.end_date,
             team_contribution: parsed.data.team_contribution,
             evidence,
         },
     };
-}
-
-function getImageFile(formData: FormData): File | null {
-    const entry = formData.get("image");
-
-    return entry instanceof File && entry.size > 0 ? entry : null;
 }
 
 function validateImageFile(file: File | null): string | null {
@@ -311,53 +330,142 @@ async function uploadImage(
         : "png";
     const path = `${slug}-${crypto.randomUUID()}.${extension}`;
 
-    const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-        contentType: file.type,
-        cacheControl: "31536000",
-        upsert: false,
-    });
+    const { error } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(path, file, {
+            contentType: file.type,
+            cacheControl: "31536000",
+            upsert: false,
+        });
 
     if (error) {
         throw new Error(`Failed to upload image: ${error.message}`);
     }
 
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path);
 
     return { path, publicUrl: data.publicUrl };
 }
 
-function getStoragePath(publicUrl: string | null): string | null {
-    if (!publicUrl) {
-        return null;
-    }
-
-    const marker = `/storage/v1/object/public/${BUCKET}/`;
-    const index = publicUrl.indexOf(marker);
-
-    if (index === -1) {
-        return null;
-    }
-
-    return decodeURIComponent(
-        publicUrl.slice(index + marker.length).split("?")[0] ?? ""
-    );
-}
-
-async function removeImage(
+/**
+ * Ensures every master item exists (case-insensitive) in `masterTable` and
+ * replaces the project's junction rows in `junctionTable`.
+ */
+async function syncProjectTaxonomy(
     supabase: SupabaseClient,
-    publicUrl: string | null
+    projectId: string,
+    names: string[],
+    config: {
+        masterTable: "tech_stack" | "roles";
+        junctionTable: "project_tech_stack" | "project_roles";
+        foreignKeyColumn: "tech_id" | "role_id";
+        insertExtra?: Record<string, unknown>;
+    }
 ): Promise<void> {
-    const path = getStoragePath(publicUrl);
+    const { error: deleteError } = await supabase
+        .from(config.junctionTable)
+        .delete()
+        .eq("project_id", projectId);
 
-    if (!path) {
+    if (deleteError) {
+        throw new Error(
+            `Failed to clear ${config.junctionTable}: ${deleteError.message}`
+        );
+    }
+
+    if (names.length === 0) {
         return;
     }
 
-    await supabase.storage.from(BUCKET).remove([path]);
+    const { data: existingRows, error: fetchError } = await supabase
+        .from(config.masterTable)
+        .select("id, name");
+
+    if (fetchError) {
+        throw new Error(
+            `Failed to read ${config.masterTable}: ${fetchError.message}`
+        );
+    }
+
+    const byLower = new Map<string, string>();
+    (existingRows ?? []).forEach((row) => {
+        byLower.set(String(row.name).trim().toLowerCase(), String(row.id));
+    });
+
+    const missing = names.filter(
+        (name) => !byLower.has(name.trim().toLowerCase())
+    );
+
+    if (missing.length > 0) {
+        const { data: inserted, error: insertError } = await supabase
+            .from(config.masterTable)
+            .insert(
+                missing.map((name) => ({
+                    name,
+                    ...(config.insertExtra ?? {}),
+                }))
+            )
+            .select("id, name");
+
+        if (insertError) {
+            throw new Error(
+                `Failed to insert ${config.masterTable}: ${insertError.message}`
+            );
+        }
+
+        (inserted ?? []).forEach((row) => {
+            byLower.set(
+                String(row.name).trim().toLowerCase(),
+                String(row.id)
+            );
+        });
+    }
+
+    const junctionRows = names
+        .map((name) => byLower.get(name.trim().toLowerCase()))
+        .filter((id): id is string => Boolean(id))
+        .map((foreignId) => ({
+            project_id: projectId,
+            [config.foreignKeyColumn]: foreignId,
+        }));
+
+    if (junctionRows.length > 0) {
+        const { error: linkError } = await supabase
+            .from(config.junctionTable)
+            .insert(junctionRows);
+
+        if (linkError) {
+            throw new Error(
+                `Failed to link ${config.junctionTable}: ${linkError.message}`
+            );
+        }
+    }
+}
+
+async function syncAllProjectRelations(
+    supabase: SupabaseClient,
+    projectId: string,
+    techStack: string[],
+    roles: string[]
+): Promise<void> {
+    await Promise.all([
+        syncProjectTaxonomy(supabase, projectId, techStack, {
+            masterTable: "tech_stack",
+            junctionTable: "project_tech_stack",
+            foreignKeyColumn: "tech_id",
+        }),
+        syncProjectTaxonomy(supabase, projectId, roles, {
+            masterTable: "roles",
+            junctionTable: "project_roles",
+            foreignKeyColumn: "role_id",
+        }),
+    ]);
 }
 
 function revalidatePortfolio(slugs: string[] = []): void {
     revalidateTag(PROJECTS_CACHE_TAG, { expire: 0 });
+    revalidateTag(TECH_STACK_CACHE_TAG, { expire: 0 });
+    revalidateTag(ROLES_CACHE_TAG, { expire: 0 });
     revalidatePath("/");
     revalidatePath("/project");
     revalidatePath("/about");
@@ -389,7 +497,7 @@ export async function createProjectAction(
             return parsed.state;
         }
 
-        const imageFile = getImageFile(formData);
+        const imageFile = getFormFile(formData, "image");
         const imageError = validateImageFile(imageFile);
 
         if (imageError) {
@@ -397,6 +505,24 @@ export async function createProjectAction(
                 status: "error",
                 message: imageError,
                 fieldErrors: { image: [imageError] },
+            };
+        }
+
+        const profileId = await getOrCreateProfileId(supabase);
+
+        const { data: catRow, error: catError } = await supabase
+            .from("categories")
+            .select("kind")
+            .eq("slug", parsed.data.category)
+            .maybeSingle();
+
+        if (catError || !catRow) {
+            return {
+                status: "error",
+                message: "Selected category does not exist.",
+                fieldErrors: {
+                    category: ["Selected category does not exist."],
+                },
             };
         }
 
@@ -410,29 +536,43 @@ export async function createProjectAction(
             );
         }
 
+        const { tech_stack, roles, ...projectFields } = parsed.data;
         const payload: ProjectInsert = {
-            ...parsed.data,
+            ...projectFields,
+            kind: catRow.kind as ProjectKind,
+            profile_id: profileId,
             featured: false,
             image_url: uploaded?.publicUrl ?? null,
         };
 
-        const { error } = await supabase.from("projects").insert(payload);
+        const { data: created, error } = await supabase
+            .from("projects")
+            .insert(payload)
+            .select("id")
+            .single();
 
-        if (error) {
+        if (error || !created?.id) {
             if (uploaded) {
-                await removeImage(supabase, uploaded.publicUrl);
+                await removeStorageFile(supabase, uploaded.publicUrl);
             }
 
-            if (error.code === "23505") {
+            if (error?.code === "23505") {
                 return uniqueSlugError();
             }
 
             return {
                 status: "error",
-                message: error.message,
+                message: error?.message ?? "Failed to create project.",
                 fieldErrors: {},
             };
         }
+
+        await syncAllProjectRelations(
+            supabase,
+            String(created.id),
+            tech_stack,
+            roles
+        );
 
         revalidatePortfolio([parsed.data.slug]);
 
@@ -444,7 +584,7 @@ export async function createProjectAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
@@ -472,7 +612,7 @@ export async function updateProjectAction(
             return parsed.state;
         }
 
-        const imageFile = getImageFile(formData);
+        const imageFile = getFormFile(formData, "image");
         const imageError = validateImageFile(imageFile);
 
         if (imageError) {
@@ -505,6 +645,22 @@ export async function updateProjectAction(
             };
         }
 
+        const { data: catRow, error: catError } = await supabase
+            .from("categories")
+            .select("kind")
+            .eq("slug", parsed.data.category)
+            .maybeSingle();
+
+        if (catError || !catRow) {
+            return {
+                status: "error",
+                message: "Selected category does not exist.",
+                fieldErrors: {
+                    category: ["Selected category does not exist."],
+                },
+            };
+        }
+
         const { image_url: existingImage, slug: existingSlug } =
             existing as Pick<ProjectRow, "image_url" | "slug">;
         let uploaded: UploadedImage | null = null;
@@ -517,8 +673,10 @@ export async function updateProjectAction(
             );
         }
 
+        const { tech_stack, roles, ...projectFields } = parsed.data;
         const payload: ProjectUpdate = {
-            ...parsed.data,
+            ...projectFields,
+            kind: catRow.kind as ProjectKind,
             image_url: uploaded?.publicUrl ?? existingImage,
         };
 
@@ -529,7 +687,7 @@ export async function updateProjectAction(
 
         if (error) {
             if (uploaded) {
-                await removeImage(supabase, uploaded.publicUrl);
+                await removeStorageFile(supabase, uploaded.publicUrl);
             }
 
             if (error.code === "23505") {
@@ -543,8 +701,10 @@ export async function updateProjectAction(
             };
         }
 
+        await syncAllProjectRelations(supabase, id, tech_stack, roles);
+
         if (uploaded) {
-            await removeImage(supabase, existingImage);
+            await removeStorageFile(supabase, existingImage);
         }
 
         revalidatePortfolio([existingSlug, parsed.data.slug]);
@@ -557,7 +717,7 @@ export async function updateProjectAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
@@ -615,7 +775,7 @@ export async function deleteProjectAction(
         const { image_url: existingImage, slug: existingSlug } =
             existing as Pick<ProjectRow, "image_url" | "slug">;
 
-        await removeImage(supabase, existingImage);
+        await removeStorageFile(supabase, existingImage);
         revalidatePortfolio([existingSlug]);
 
         return {
@@ -626,7 +786,7 @@ export async function deleteProjectAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }

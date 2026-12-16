@@ -3,6 +3,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import {
+    STORAGE_BUCKET,
+    actionErrorMessage,
+    fieldErrorsFromZod,
+    getFormFile,
+    getOrCreateProfileId,
+    removeStorageFile,
+} from "@/lib/admin-helpers";
 import { requireAdminAction } from "@/lib/auth";
 import { ACHIEVEMENTS_CACHE_TAG } from "@/lib/data/achievements";
 import type {
@@ -10,11 +18,32 @@ import type {
     AchievementRow,
 } from "@/types/project";
 
-const BUCKET = "project-images";
 const MAX_CERTIFICATE_SIZE = 5 * 1024 * 1024;
 const CERTIFICATE_MIME_TYPE = "application/pdf";
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidDateOnly(value: string): boolean {
+    const date = new Date(`${value}T00:00:00Z`);
+
+    return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+    );
+}
+
+const optionalDateSchema = z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null))
+    .refine(
+        (value) =>
+            value === null ||
+            (DATE_ONLY_PATTERN.test(value) && isValidDateOnly(value)),
+        "Invalid achievement date."
+    );
 
 const certificateUrlSchema = z
     .string()
@@ -39,8 +68,9 @@ const achievementFormSchema = z.object({
         .max(1000, "Description must be at most 1000 characters.")
         .optional()
         .transform((value) => (value && value.length > 0 ? value : null)),
+    achieved_at: optionalDateSchema,
     certificate_url: certificateUrlSchema,
-    team_members: z.string().max(1500).optional().default(""),
+    members: z.string().max(1500).optional().default(""),
 });
 
 interface UploadedFile {
@@ -48,24 +78,7 @@ interface UploadedFile {
     publicUrl: string;
 }
 
-function errorMessage(error: unknown): string {
-    return error instanceof Error
-        ? error.message
-        : "An error occurred. Please try again.";
-}
-
-function fieldErrorsFromZod(error: z.ZodError): Record<string, string[]> {
-    const result: Record<string, string[]> = {};
-
-    error.issues.forEach((issue) => {
-        const key = String(issue.path[0] ?? "form");
-        result[key] = [...(result[key] ?? []), issue.message];
-    });
-
-    return result;
-}
-
-function parseTeamMembers(value: string): string[] {
+function parseMembers(value: string): string[] {
     const seen = new Set<string>();
 
     return value
@@ -82,12 +95,6 @@ function parseTeamMembers(value: string): string[] {
             return true;
         })
         .slice(0, 20);
-}
-
-function getFile(formData: FormData, name: string): File | null {
-    const entry = formData.get(name);
-
-    return entry instanceof File && entry.size > 0 ? entry : null;
 }
 
 function validateCertificateFile(file: File | null): string | null {
@@ -113,49 +120,21 @@ async function uploadCertificate(
 ): Promise<UploadedFile> {
     const path = `${prefix}-${crypto.randomUUID()}.pdf`;
 
-    const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-        contentType: CERTIFICATE_MIME_TYPE,
-        cacheControl: "31536000",
-        upsert: false,
-    });
+    const { error } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(path, file, {
+            contentType: CERTIFICATE_MIME_TYPE,
+            cacheControl: "31536000",
+            upsert: false,
+        });
 
     if (error) {
         throw new Error(`Failed to upload certificate: ${error.message}`);
     }
 
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path);
 
     return { path, publicUrl: data.publicUrl };
-}
-
-function getStoragePath(publicUrl: string | null): string | null {
-    if (!publicUrl) {
-        return null;
-    }
-
-    const marker = `/storage/v1/object/public/${BUCKET}/`;
-    const index = publicUrl.indexOf(marker);
-
-    if (index === -1) {
-        return null;
-    }
-
-    return decodeURIComponent(
-        publicUrl.slice(index + marker.length).split("?")[0] ?? ""
-    );
-}
-
-async function removeImage(
-    supabase: SupabaseClient,
-    publicUrl: string | null
-): Promise<void> {
-    const path = getStoragePath(publicUrl);
-
-    if (!path) {
-        return;
-    }
-
-    await supabase.storage.from(BUCKET).remove([path]);
 }
 
 function revalidateAchievements(): void {
@@ -182,9 +161,8 @@ export async function createAchievementAction(
             };
         }
 
-        const certificateFile = getFile(formData, "certificate");
-        const certificateError =
-            validateCertificateFile(certificateFile);
+        const certificateFile = getFormFile(formData, "certificate");
+        const certificateError = validateCertificateFile(certificateFile);
 
         if (certificateError) {
             return {
@@ -193,6 +171,8 @@ export async function createAchievementAction(
                 fieldErrors: { certificate: [certificateError] },
             };
         }
+
+        const profileId = await getOrCreateProfileId(supabase);
 
         let uploadedCertificate: UploadedFile | null = null;
 
@@ -207,23 +187,24 @@ export async function createAchievementAction(
         } catch (error) {
             return {
                 status: "error",
-                message: errorMessage(error),
+                message: actionErrorMessage(error),
                 fieldErrors: {},
             };
         }
 
         const { error } = await supabase.from("achievements").insert({
+            profile_id: profileId,
             title: parsed.data.title,
             description: parsed.data.description,
+            achieved_at: parsed.data.achieved_at,
             certificate_url:
-                uploadedCertificate?.publicUrl ??
-                parsed.data.certificate_url,
-            team_members: parseTeamMembers(parsed.data.team_members),
+                uploadedCertificate?.publicUrl ?? parsed.data.certificate_url,
+            members: parseMembers(parsed.data.members),
         });
 
         if (error) {
             if (uploadedCertificate) {
-                await removeImage(
+                await removeStorageFile(
                     supabase,
                     uploadedCertificate.publicUrl
                 );
@@ -246,7 +227,7 @@ export async function createAchievementAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
@@ -280,9 +261,8 @@ export async function updateAchievementAction(
             };
         }
 
-        const certificateFile = getFile(formData, "certificate");
-        const certificateError =
-            validateCertificateFile(certificateFile);
+        const certificateFile = getFormFile(formData, "certificate");
+        const certificateError = validateCertificateFile(certificateFile);
 
         if (certificateError) {
             return {
@@ -314,8 +294,10 @@ export async function updateAchievementAction(
             };
         }
 
-        const { certificate_url: existingCertificate } =
-            existing as Pick<AchievementRow, "certificate_url">;
+        const { certificate_url: existingCertificate } = existing as Pick<
+            AchievementRow,
+            "certificate_url"
+        >;
 
         let uploadedCertificate: UploadedFile | null = null;
 
@@ -330,30 +312,28 @@ export async function updateAchievementAction(
         } catch (error) {
             return {
                 status: "error",
-                message: errorMessage(error),
+                message: actionErrorMessage(error),
                 fieldErrors: {},
             };
         }
 
         const nextCertificate =
-            uploadedCertificate?.publicUrl ??
-            parsed.data.certificate_url;
+            uploadedCertificate?.publicUrl ?? parsed.data.certificate_url;
 
         const { error } = await supabase
             .from("achievements")
             .update({
                 title: parsed.data.title,
                 description: parsed.data.description,
+                achieved_at: parsed.data.achieved_at,
                 certificate_url: nextCertificate,
-                team_members: parseTeamMembers(
-                    parsed.data.team_members
-                ),
+                members: parseMembers(parsed.data.members),
             })
             .eq("id", id);
 
         if (error) {
             if (uploadedCertificate) {
-                await removeImage(
+                await removeStorageFile(
                     supabase,
                     uploadedCertificate.publicUrl
                 );
@@ -367,7 +347,7 @@ export async function updateAchievementAction(
         }
 
         if (nextCertificate !== existingCertificate) {
-            await removeImage(supabase, existingCertificate);
+            await removeStorageFile(supabase, existingCertificate);
         }
 
         revalidateAchievements();
@@ -380,7 +360,7 @@ export async function updateAchievementAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
@@ -402,7 +382,7 @@ export async function deleteAchievementAction(
 
         const { data: existing, error: existingError } = await supabase
             .from("achievements")
-            .select("thumbnail_url, certificate_url")
+            .select("certificate_url")
             .eq("id", id)
             .maybeSingle();
 
@@ -435,14 +415,12 @@ export async function deleteAchievementAction(
             };
         }
 
-        const { thumbnail_url: thumbnailUrl, certificate_url: certificateUrl } =
-            existing as Pick<
-                AchievementRow,
-                "thumbnail_url" | "certificate_url"
-            >;
+        const { certificate_url: certificateUrl } = existing as Pick<
+            AchievementRow,
+            "certificate_url"
+        >;
 
-        await removeImage(supabase, thumbnailUrl);
-        await removeImage(supabase, certificateUrl);
+        await removeStorageFile(supabase, certificateUrl);
         revalidateAchievements();
 
         return {
@@ -453,7 +431,7 @@ export async function deleteAchievementAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }

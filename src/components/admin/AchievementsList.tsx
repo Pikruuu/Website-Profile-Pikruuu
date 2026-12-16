@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -71,12 +70,12 @@ export default function AchievementsList({
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {achievements.map((achievement) => {
-            const dateLabel = dateFormatter.format(
-              new Date(achievement.created_at)
-            );
+            const dateSource =
+              achievement.achieved_at ?? achievement.created_at;
+            const dateLabel = dateFormatter.format(new Date(dateSource));
             const teamSummary =
-              achievement.team_members.length > 0
-                ? `${dateLabel}  •  ${achievement.team_members.join(", ")}`
+              achievement.members.length > 0
+                ? `${dateLabel}  •  ${achievement.members.join(", ")}`
                 : dateLabel;
 
             return (
@@ -85,19 +84,6 @@ export default function AchievementsList({
                 className="flex flex-col justify-between gap-3 rounded-[8px] border border-cms-line bg-cms-surface-2 p-4"
               >
                 <div className="flex items-start gap-4">
-                  {achievement.thumbnail_url ? (
-                    <div className="relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded-[6px] border border-cms-line bg-cms-surface">
-                      <Image
-                        src={achievement.thumbnail_url}
-                        alt={achievement.title}
-                        width={160}
-                        height={100}
-                        sizes="80px"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ) : null}
-
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="truncate text-[15px] font-semibold text-cms-ink">

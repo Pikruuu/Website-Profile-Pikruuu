@@ -46,6 +46,8 @@ export default function CollectionGrid({
           deskripsi={item.deskripsi}
           marker={item.marker}
           category={item.category}
+          categoryLabel={item.categoryLabel}
+          isPublication={item.kind === "publication"}
           techStack={item.techStack}
           periodLabel={item.periodLabel}
           statusLabel={item.statusLabel}

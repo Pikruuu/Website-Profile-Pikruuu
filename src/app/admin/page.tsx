@@ -1,15 +1,27 @@
 import Link from "next/link";
 import AboutForm from "@/components/admin/AboutForm";
 import AchievementsList from "@/components/admin/AchievementsList";
+import CategoriesManager from "@/components/admin/CategoriesManager";
 import DeleteProjectButton from "@/components/admin/DeleteProjectButton";
 import ProfileImageForm from "@/components/admin/ProfileImageForm";
 import ProjectThumb from "@/components/admin/ProjectThumb";
+import RolesManager from "@/components/admin/RolesManager";
+import TechStackManager from "@/components/admin/TechStackManager";
 import { ArrowRightIcon } from "@/components/WayfarerPrimitives";
 import { getAboutContent } from "@/lib/about";
 import { getAdminAchievements } from "@/lib/data/achievements";
 import { getAdminProjects } from "@/lib/data/projects";
-import { getAdminSiteSettings } from "@/lib/data/settings";
-import { computePortfolioStats, getCategoryLabel } from "@/lib/projects";
+import {
+  getAdminCategoriesList,
+  getAdminRolesList,
+  getAdminSiteSettings,
+  getAdminTechStackList,
+} from "@/lib/data/settings";
+import {
+  buildCategoryMap,
+  computePortfolioStats,
+  getCategoryLabel,
+} from "@/lib/projects";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +37,23 @@ function formatDate(value: string): string {
 }
 
 export default async function AdminPage() {
-  const [{ projects, error }, settingsResult, achievementsResult] =
-    await Promise.all([
-      getAdminProjects(),
-      getAdminSiteSettings(),
-      getAdminAchievements(),
-    ]);
-  const stats = computePortfolioStats(projects);
+  const [
+    { projects, error },
+    settingsResult,
+    achievementsResult,
+    techStackRows,
+    roleRows,
+    categoryRows,
+  ] = await Promise.all([
+    getAdminProjects(),
+    getAdminSiteSettings(),
+    getAdminAchievements(),
+    getAdminTechStackList(),
+    getAdminRolesList(),
+    getAdminCategoriesList(),
+  ]);
+  const categoryMap = buildCategoryMap(categoryRows);
+  const stats = computePortfolioStats(projects, categoryMap);
   const achievements = achievementsResult.achievements.length;
   const aboutContent = getAboutContent(settingsResult.settings);
   const latestUpdated =
@@ -124,11 +146,20 @@ export default async function AdminPage() {
 
       {/* CmsPhotoCard */}
       <ProfileImageForm
-        imageUrl={settingsResult.settings.profile_image_url ?? null}
+        imageUrl={settingsResult.settings.photo_url ?? null}
       />
 
       {/* CmsEditAboutCard */}
       <AboutForm initial={aboutContent} />
+
+      {/* CmsTechStackCard */}
+      <TechStackManager techStack={techStackRows} />
+
+      {/* CmsRolesCard */}
+      <RolesManager roles={roleRows} />
+
+      {/* CmsCategoriesCard */}
+      <CategoriesManager categories={categoryRows} />
 
       {/* CmsProjectTable */}
       <section className="overflow-hidden rounded-[12px] border border-cms-line bg-cms-surface shadow-control">
@@ -198,7 +229,7 @@ export default async function AdminPage() {
                 <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 sm:gap-6">
                   <div className="flex flex-col sm:w-40">
                     <span className="text-[13px] font-medium text-cms-ink">
-                      {getCategoryLabel(project.category)}
+                      {getCategoryLabel(project.category, categoryMap)}
                     </span>
                     <span className="text-[12px] text-cms-muted">
                       {formatDate(project.updated_at)}

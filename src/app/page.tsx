@@ -10,32 +10,19 @@ import {
 } from "@/components/WayfarerPrimitives";
 import { getAboutContent } from "@/lib/about";
 import { getPortfolioData } from "@/lib/data/projects";
-import { getSiteSettings } from "@/lib/data/settings";
+import { getRolesList, getSiteSettings } from "@/lib/data/settings";
 import { getDisplayProfileImage } from "@/lib/images";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_CAPABILITIES = [
-  "Computer vision",
-  "IoT & robotics",
-  "Next.js & Vue",
-  "TensorFlow",
-  "Supabase",
-  "Python",
-];
-
 export default async function Home() {
-  const [{ selected, stats, technologies }, settings] = await Promise.all([
+  const [{ selected, stats }, settings, roleRows] = await Promise.all([
     getPortfolioData(),
     getSiteSettings(),
+    getRolesList(),
   ]);
   const about = getAboutContent(settings);
-  const profileImage = getDisplayProfileImage(settings.profile_image_url);
-
-  const capabilities =
-    technologies.length >= 4
-      ? technologies.slice(0, 6)
-      : DEFAULT_CAPABILITIES;
+  const profileImage = getDisplayProfileImage(settings.photo_url);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -80,7 +67,9 @@ export default async function Home() {
               <div className="flex w-full max-w-[300px] flex-col justify-between gap-3 rounded-[16px] border border-line-dark bg-card-stone/95 p-4 text-cream-ink backdrop-blur-sm sm:max-w-[320px]">
                 <div className="flex items-center justify-between gap-2 text-[12px] font-medium">
                   <span className="text-cream-muted">Portrait</span>
-                  <span className="tabular-nums text-terra-lit">01</span>
+                  <span className="text-terra-lit">
+                    {about.currentSemester}
+                  </span>
                 </div>
 
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[8px] bg-card-stone-chip">
@@ -99,7 +88,7 @@ export default async function Home() {
                     {about.nickname}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1.5 text-cream-muted">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#4CC38A]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
                     {about.location}
                   </span>
                 </div>
@@ -108,19 +97,21 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* CapabilitiesStrip anchored cleanly at the bottom of the first viewport */}
-        <div className="border-y border-line bg-canvas">
-          <div className="mx-auto flex w-full max-w-[84rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-4 sm:px-8 lg:px-12">
-            {capabilities.map((item) => (
-              <span
-                key={item}
-                className="text-[14px] font-medium text-ink-soft"
-              >
-                {item}
-              </span>
-            ))}
+        {/* RolesStrip anchored cleanly at the bottom of the first viewport */}
+        {roleRows.length > 0 ? (
+          <div className="border-y border-line bg-canvas">
+            <div className="mx-auto flex w-full max-w-[84rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-4 sm:px-8 lg:px-12">
+              {roleRows.map((role) => (
+                <span
+                  key={role.id}
+                  className="text-[14px] font-medium text-ink-soft"
+                >
+                  {role.name}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       {/* Sec_AtAGlance (00 Overview) */}
@@ -163,6 +154,8 @@ export default async function Home() {
                   deskripsi={item.deskripsi}
                   marker={item.marker}
                   category={item.category}
+                  categoryLabel={item.categoryLabel}
+                  isPublication={item.kind === "publication"}
                   techStack={item.techStack}
                   periodLabel={item.periodLabel}
                   statusLabel={item.statusLabel}

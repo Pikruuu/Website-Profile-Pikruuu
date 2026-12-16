@@ -16,6 +16,12 @@ import type { AchievementRow } from "@/types/project";
 export const dynamic = "force-dynamic";
 
 function extractAchievementYear(achievement: AchievementRow): string {
+  if (achievement.achieved_at) {
+    const parsed = new Date(`${achievement.achieved_at}T00:00:00`);
+    if (!Number.isNaN(parsed.getTime())) {
+      return String(parsed.getFullYear());
+    }
+  }
   const titleYear = achievement.title.match(/\b(20\d{2})\b/)?.[1];
   if (titleYear) return titleYear;
   const createdYear = new Date(achievement.created_at).getFullYear();
@@ -46,11 +52,11 @@ function AchievementCard({ achievement }: { achievement: AchievementRow }) {
       <div className="flex flex-col gap-4">
         <div className="h-px w-full bg-line" />
 
-        {achievement.team_members.length > 0 ? (
+        {achievement.members.length > 0 ? (
           <div className="flex flex-col gap-1.5">
             <p className="text-[12px] font-medium text-muted">Team members</p>
             <p className="text-[14px] leading-[1.55] text-ink">
-              {achievement.team_members.join("  •  ")}
+              {achievement.members.join("  •  ")}
             </p>
           </div>
         ) : null}
@@ -72,8 +78,8 @@ export default async function About() {
     getPortfolioData(),
   ]);
   const about = getAboutContent(settings);
-  const { technologyUsage, stats } = portfolio;
-  const aboutImage = getDisplayProfileImage(settings.profile_image_url);
+  const { technologyUsage, roleUsage, stats } = portfolio;
+  const aboutImage = getDisplayProfileImage(settings.photo_url);
 
   const details = [
     { label: "Full name", value: about.name },
@@ -81,13 +87,6 @@ export default async function About() {
     { label: "Location", value: `${about.location}, Indonesia` },
     { label: "Email", value: about.email, href: `mailto:${about.email}` },
   ] as const;
-
-  const focusAreas = [
-    "Artificial Intelligence",
-    "Computer Vision",
-    "IoT & Robotics",
-    "Full-stack Web",
-  ];
 
   return (
     <main className="flex flex-1 flex-col bg-canvas">
@@ -117,14 +116,14 @@ export default async function About() {
 
               <div className="flex flex-col gap-1 border-t border-line pt-3">
                 <div className="flex items-center justify-between text-[13px] font-medium">
-                  <span className="text-ink">5th Semester &nbsp;•&nbsp; B.IT</span>
+                  <span className="text-ink">{about.currentSemester}</span>
                   <span className="inline-flex items-center gap-1.5 text-accent">
                     <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
                     Available
                   </span>
                 </div>
                 <p className="text-[12px] text-muted">
-                  Open to research &amp; engineering roles
+                  {about.availabilityLabel}
                 </p>
               </div>
             </div>
@@ -138,17 +137,6 @@ export default async function About() {
                 <p className="text-[15px] leading-[1.7] text-ink sm:text-[16px]">
                   {about.summary}
                 </p>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {focusAreas.map((area) => (
-                    <span
-                      key={area}
-                      className="inline-flex h-8 items-center rounded-[8px] border border-line bg-surface-2 px-3 text-[13px] font-medium text-ink-soft"
-                    >
-                      {area}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               <dl className="flex flex-col border-t border-line">
@@ -197,13 +185,28 @@ export default async function About() {
         </div>
       </section>
 
-      {/* 03 Toolkit Board */}
+      {/* 03 Roles Breakdown */}
+      <section className="border-t border-line py-14 sm:py-16">
+        <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
+          <SectionHead title="Roles & contributions" />
+
+          {roleUsage.length > 0 ? (
+            <ToolkitBoard items={roleUsage} kind="role" />
+          ) : (
+            <p className="rounded-[12px] border border-dashed border-line bg-surface px-6 py-12 text-center text-[14px] text-muted">
+              No roles have been assigned to projects yet.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* 04 Toolkit Board */}
       <section className="border-t border-line py-14 sm:py-16">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
           <SectionHead title="Technical skills & stack" />
 
           {technologyUsage.length > 0 ? (
-            <ToolkitBoard technologies={technologyUsage} />
+            <ToolkitBoard items={technologyUsage} kind="skill" />
           ) : (
             <p className="rounded-[12px] border border-dashed border-line bg-surface px-6 py-12 text-center text-[14px] text-muted">
               The technology list has not been filled in yet.
@@ -212,7 +215,7 @@ export default async function About() {
         </div>
       </section>
 
-      {/* 04 Achievements */}
+      {/* 05 Achievements */}
       <section className="border-t border-line py-14 sm:py-20">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-5 sm:px-8 lg:px-12">
           <SectionHead title="Awards & achievements" />

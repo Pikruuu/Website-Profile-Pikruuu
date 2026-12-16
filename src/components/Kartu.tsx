@@ -15,6 +15,8 @@ interface KartuProps {
   href: string;
   marker?: string | null;
   category?: ProjectCategory;
+  categoryLabel?: string;
+  isPublication?: boolean;
   techStack?: string[];
   periodLabel?: string;
   statusLabel?: string;
@@ -45,9 +47,15 @@ function buildTags(props: KartuProps): {
     };
   }
 
-  const isPub = category ? isPublicationCategory(category) : false;
+  const isPub =
+    props.isPublication ??
+    (category ? isPublicationCategory(category) : false);
   const tags: string[] = [];
-  if (category) tags.push(getCategoryLabel(category));
+  if (props.categoryLabel) {
+    tags.push(props.categoryLabel);
+  } else if (category) {
+    tags.push(getCategoryLabel(category));
+  }
   if (marker) tags.push(marker);
   if (periodLabel) tags.push(periodLabel);
   if (evidenceCount && evidenceCount > 0) {
@@ -78,9 +86,13 @@ function EditorialJCard(props: KartuProps) {
     evidenceCount,
   } = props;
 
-  const formattedNo = `No. ${nomor.padStart(2, "0")}`;
-  const categoryLabel = category ? getCategoryLabel(category) : "Project";
-  const isPub = category ? isPublicationCategory(category) : false;
+  const formattedNo = `No. ${nomor}`;
+  const categoryLabel =
+    props.categoryLabel ??
+    (category ? getCategoryLabel(category) : "Project");
+  const isPub =
+    props.isPublication ??
+    (category ? isPublicationCategory(category) : false);
   const { label: tagLabel, tags } = buildTags(props);
 
   const scopeValue =
@@ -97,7 +109,7 @@ function EditorialJCard(props: KartuProps) {
       <Link
         href={href}
         {...externalLinkProps(href)}
-        className="block overflow-hidden rounded-[14px] border border-line-dark bg-card-stone text-cream-ink transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-terra-lit/60"
+        className="block overflow-hidden rounded-[16px] border border-line-dark bg-card-stone text-cream-ink transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-terra-lit/60"
       >
         {/* Top Metadata Strip */}
         <div className="grid grid-cols-2 border-b border-line-dark bg-card-stone-deep sm:grid-cols-4">

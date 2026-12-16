@@ -60,7 +60,7 @@ export default function AboutForm({ initial }: { initial: AboutContent }) {
         className="rounded-[12px] border border-cms-line bg-cms-surface p-5 shadow-control sm:p-6"
       >
         <h2 className="text-[18px] font-semibold text-cms-ink">
-          About details
+          Profile &amp; about details
         </h2>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -132,7 +132,7 @@ export default function AboutForm({ initial }: { initial: AboutContent }) {
             ) : null}
           </label>
 
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="flex flex-col gap-1.5">
             <span className={labelClass}>Email</span>
             <input
               className={fieldClass}
@@ -146,6 +146,44 @@ export default function AboutForm({ initial }: { initial: AboutContent }) {
             {fieldError("email") ? (
               <span className="text-[12px] text-cms-danger">
                 {fieldError("email")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>Semester / Academic badge</span>
+            <input
+              className={fieldClass}
+              name="current_semester"
+              value={form.currentSemester}
+              onChange={(event) =>
+                update("currentSemester", event.target.value)
+              }
+              maxLength={80}
+              placeholder="5th Semester • B.IT"
+            />
+            {fieldError("current_semester") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("current_semester")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5 sm:col-span-2">
+            <span className={labelClass}>Availability note</span>
+            <input
+              className={fieldClass}
+              name="availability_label"
+              value={form.availabilityLabel}
+              onChange={(event) =>
+                update("availabilityLabel", event.target.value)
+              }
+              maxLength={120}
+              placeholder="Open to research & engineering roles"
+            />
+            {fieldError("availability_label") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("availability_label")}
               </span>
             ) : null}
           </label>
@@ -164,6 +202,60 @@ export default function AboutForm({ initial }: { initial: AboutContent }) {
             {fieldError("summary") ? (
               <span className="text-[12px] text-cms-danger">
                 {fieldError("summary")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>Website URL</span>
+            <input
+              className={fieldClass}
+              type="url"
+              name="website_url"
+              value={form.websiteUrl}
+              onChange={(event) => update("websiteUrl", event.target.value)}
+              maxLength={500}
+              placeholder="https://..."
+            />
+            {fieldError("website_url") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("website_url")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>GitHub URL</span>
+            <input
+              className={fieldClass}
+              type="url"
+              name="github_url"
+              value={form.githubUrl}
+              onChange={(event) => update("githubUrl", event.target.value)}
+              maxLength={500}
+              placeholder="https://github.com/..."
+            />
+            {fieldError("github_url") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("github_url")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5 sm:col-span-2">
+            <span className={labelClass}>LinkedIn URL</span>
+            <input
+              className={fieldClass}
+              type="url"
+              name="linkedin_url"
+              value={form.linkedinUrl}
+              onChange={(event) => update("linkedinUrl", event.target.value)}
+              maxLength={500}
+              placeholder="https://linkedin.com/in/..."
+            />
+            {fieldError("linkedin_url") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("linkedin_url")}
               </span>
             ) : null}
           </label>

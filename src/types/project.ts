@@ -30,10 +30,20 @@ export const PROJECT_NATURE_IDS = [
     "personal",
 ] as const;
 
-export type ProjectCategory = (typeof CATEGORY_IDS)[number];
+export type ProjectCategory = string;
 export type ProjectKind = "project" | "publication";
 export type ProjectNature = (typeof PROJECT_NATURE_IDS)[number];
 export type EvidenceType = (typeof EVIDENCE_TYPE_IDS)[number];
+
+export interface CategoryRow {
+    id: string;
+    slug: string;
+    label: string;
+    kind: ProjectKind;
+    uses_tech_stack: boolean;
+    sort_order: number;
+    created_at: string;
+}
 
 export interface ProjectEvidence {
     id: string;
@@ -42,14 +52,49 @@ export interface ProjectEvidence {
     url: string;
 }
 
+export interface ProfileRow {
+    id: string;
+    photo_url: string | null;
+    full_name: string;
+    nickname: string;
+    education: string;
+    location: string;
+    email: string;
+    summary: string;
+    github_url: string | null;
+    linkedin_url: string | null;
+    website_url: string | null;
+    availability_label: string | null;
+    current_semester: string | null;
+    updated_at: string;
+}
+
+export interface TechStackRow {
+    id: string;
+    name: string;
+    sort_order: number;
+    created_at: string;
+}
+
+export interface RoleRow {
+    id: string;
+    name: string;
+    sort_order: number;
+    created_at: string;
+}
+
 export interface ProjectRow {
     id: string;
+    profile_id: string;
+    kind: ProjectKind;
     title: string;
     slug: string;
     description: string;
+    readme_md: string | null;
     category: ProjectCategory;
     project_type?: ProjectNature | null;
     tech_stack: string[];
+    roles: string[];
     image_url: string | null;
     demo_url: string | null;
     repo_url: string | null;
@@ -62,14 +107,15 @@ export interface ProjectRow {
     updated_at: string;
 }
 
-export interface ProjectInsert {
-    id?: string;
+export interface ProjectDbWrite {
+    profile_id?: string;
+    kind?: ProjectKind;
     title: string;
     slug: string;
     description: string;
+    readme_md?: string | null;
     category: ProjectCategory;
     project_type?: ProjectNature;
-    tech_stack?: string[];
     image_url?: string | null;
     demo_url?: string | null;
     repo_url?: string | null;
@@ -78,34 +124,19 @@ export interface ProjectInsert {
     team_contribution?: string | null;
     evidence?: ProjectEvidence[];
     featured?: boolean;
-    created_at?: string;
-    updated_at?: string;
 }
 
-export type ProjectUpdate = Partial<ProjectInsert>;
-
-export interface SiteSettingsRow {
-    id: string;
-    technologies: string[];
-    about_name: string | null;
-    about_nickname: string | null;
-    about_education: string | null;
-    about_location: string | null;
-    about_email: string | null;
-    about_summary: string | null;
-    profile_image_url?: string | null;
-    updated_at: string;
-}
+export type ProjectInsert = ProjectDbWrite & { profile_id: string };
+export type ProjectUpdate = Partial<ProjectDbWrite>;
 
 export interface AchievementRow {
     id: string;
+    profile_id: string;
     title: string;
     description: string | null;
-    thumbnail_url: string | null;
     certificate_url: string | null;
-    thumbnail_position?: string | null;
-    thumbnail_zoom?: number | null;
-    team_members: string[];
+    members: string[];
+    achieved_at: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -117,9 +148,12 @@ export interface CollectionItem {
     deskripsi: string;
     photo: string | null;
     category: ProjectCategory;
+    categoryLabel: string;
+    kind: ProjectKind;
     projectType: ProjectNature;
     marker: string | null;
     techStack?: string[];
+    roles?: string[];
     periodLabel?: string;
     statusLabel?: string;
     evidenceCount?: number;
@@ -137,13 +171,30 @@ export interface PortfolioStats {
     since: string;
 }
 
-export interface TechnologyUsage {
+export interface UsageProjectRef {
+    id: string;
+    title: string;
+    slug: string;
+    category: ProjectCategory;
+    categoryLabel: string;
+    imageUrl: string | null;
+    periodLabel: string;
+    statusLabel: string;
+    techCount: number;
+}
+
+export interface UsageBreakdownItem {
     name: string;
     count: number;
     totalProjects: number;
     percentage: number;
-    projects: string[];
+    projects: UsageProjectRef[];
+    categories: string[];
+    relatedItems: string[];
 }
+
+export type TechnologyProjectRef = UsageProjectRef;
+export type TechnologyUsage = UsageBreakdownItem;
 
 export interface ProjectActionState {
     status: "idle" | "success" | "error";

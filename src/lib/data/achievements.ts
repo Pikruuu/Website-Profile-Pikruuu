@@ -15,6 +15,7 @@ async function fetchPublicAchievements(): Promise<AchievementRow[]> {
     const { data, error } = await supabase
         .from("achievements")
         .select("*")
+        .order("achieved_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -29,7 +30,7 @@ const getCachedAchievements = unstable_cache(
     ["portfolio-achievements"],
     {
         tags: [ACHIEVEMENTS_CACHE_TAG],
-        revalidate: 300,
+        revalidate: 30,
     }
 );
 
@@ -86,6 +87,7 @@ export async function getAdminAchievements(): Promise<AdminAchievementsResult> {
     const { data, error } = await supabase
         .from("achievements")
         .select("*")
+        .order("achieved_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false });
 
     if (error) {

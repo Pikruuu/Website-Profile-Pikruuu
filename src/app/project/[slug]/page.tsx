@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import MarkdownContent from "@/components/MarkdownContent";
 import { GridHairlines } from "@/components/WayfarerPrimitives";
 import { getPublicProjectBySlug } from "@/lib/data/projects";
+import { getCategoriesList } from "@/lib/data/settings";
 import {
   EVIDENCE_TYPE_LABELS,
+  buildCategoryMap,
   getCategoryLabel,
   getProjectKind,
   getProjectMarker,
@@ -81,16 +84,21 @@ export default async function ProjectDetailPage({
   params,
 }: ProjectDetailPageProps) {
   const { slug } = await params;
-  const project = await getPublicProjectBySlug(slug);
+  const [project, categories] = await Promise.all([
+    getPublicProjectBySlug(slug),
+    getCategoriesList(),
+  ]);
 
   if (!project) {
     notFound();
   }
 
-  const isPublication = getProjectKind(project.category) === "publication";
-  const showTechStack = usesTechStack(project.category);
+  const categoryMap = buildCategoryMap(categories);
+  const isPublication =
+    getProjectKind(project.category, categoryMap) === "publication";
+  const showTechStack = usesTechStack(project.category, categoryMap);
   const kindLabel = isPublication ? "Publication" : "Project";
-  const categoryLabel = getCategoryLabel(project.category);
+  const categoryLabel = getCategoryLabel(project.category, categoryMap);
   const projectMarker = getProjectMarker(project.project_type);
   const evidenceItems = (project.evidence ?? []).map((item) => ({
     id: item.id,
@@ -189,6 +197,53 @@ export default async function ProjectDetailPage({
                   )}
                 </div>
               ) : null}
+
+              {project.roles.length > 0 ? (
+                <div className="mt-4 rounded-[12px] border border-line bg-surface p-5 shadow-control">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[12px] font-medium text-muted">
+                      {project.roles.length === 1 ? "Role" : "Roles"}
+                    </p>
+                  </div>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {project.roles.map((role) => (
+                      <li
+                        key={role}
+                        className="inline-flex h-8 items-center rounded-[8px] border border-line bg-surface-2 px-3 text-[13px] font-medium text-ink"
+                      >
+                        {role}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {project.demo_url || project.repo_url ? (
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {project.demo_url ? (
+                    <a
+                      href={project.demo_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-medium text-cream-ink transition-opacity hover:opacity-90"
+                    >
+                      <span>Visit link</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : null}
+                  {project.repo_url ? (
+                    <a
+                      href={project.repo_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-[14px] font-medium text-ink transition-colors hover:border-accent"
+                    >
+                      <span>GitHub repo</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             <figure className="min-w-0">
@@ -241,6 +296,11 @@ export default async function ProjectDetailPage({
             <p className="mt-5 whitespace-pre-line text-[15px] leading-[1.65] text-ink-soft sm:text-[16px]">
               {project.description}
             </p>
+            {project.readme_md ? (
+              <div className="mt-8 border-t border-line pt-8">
+                <MarkdownContent content={project.readme_md} />
+              </div>
+            ) : null}
           </div>
         </div>
       </section>

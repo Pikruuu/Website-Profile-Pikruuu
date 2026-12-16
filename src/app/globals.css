@@ -90,8 +90,8 @@
   --error: #e5484d;
 
   /* Hero sky gradient (Night) */
-  --hero-from: #151218;
-  --hero-mid: #2b2a4a;
+  --hero-from: #171310;
+  --hero-mid: #2a211c;
   --hero-to: #1d1814;
   --hero-far-ridge: #221916;
   --hero-near-ridge: #1b1511;
@@ -137,8 +137,8 @@
     --status-ok: #4cc38a;
     --error: #e5484d;
 
-    --hero-from: #151218;
-    --hero-mid: #2b2a4a;
+    --hero-from: #171310;
+    --hero-mid: #2a211c;
     --hero-to: #1d1814;
     --hero-far-ridge: #221916;
     --hero-near-ridge: #1b1511;
@@ -174,18 +174,6 @@
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes denyut {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.82);
   }
 }
 
@@ -259,7 +247,6 @@
   --shadow-lg: var(--shadow-card);
 
   --animate-masuk-mulus: muncul 0.55s ease-out both;
-  --animate-denyut: denyut 2.4s ease-in-out infinite;
 }
 
 @layer utilities {
@@ -342,8 +329,7 @@
     scroll-behavior: auto;
   }
 
-  .animate-masuk-mulus,
-  .animate-denyut {
+  .animate-masuk-mulus {
     animation: none;
   }
 }

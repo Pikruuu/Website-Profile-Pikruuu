@@ -112,11 +112,7 @@ export default function Navbar() {
               darkHeaderSurface ? "text-cream-soft" : "text-ink-soft"
             }`}
           >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                darkHeaderSurface ? "bg-[#4CC38A]" : "bg-status-ok"
-              }`}
-            />
+            <span className="h-2 w-2 rounded-full bg-status-ok" />
             Available
           </span>
 

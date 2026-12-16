@@ -171,11 +171,11 @@ export function FooterRidge() {
       aria-hidden="true"
       viewBox="0 0 1440 148"
       preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[110px] w-full sm:h-[148px]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[112px] w-full sm:h-[148px]"
     >
       <path
         d="M0 38.5 C201.6 14.8 345.6 44.4 547.2 23.7 C662.4 11.8 720 0 806.4 0 C921.6 0 1065.6 35.5 1238.4 20.7 C1339.2 11.8 1396.8 23.7 1440 17.8 L1440 148 L0 148 Z"
-        fill="#1D1814"
+        fill="var(--night)"
       />
     </svg>
   );

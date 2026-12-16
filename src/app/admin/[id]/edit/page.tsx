@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 import ProjectForm from "@/components/admin/ProjectForm";
-import { getAdminProjectById, getAdminProjects } from "@/lib/data/projects";
-import { collectTechnologies } from "@/lib/projects";
+import { getAdminProjectById } from "@/lib/data/projects";
+import {
+    getAdminCategoriesList,
+    getAdminRolesList,
+    getAdminTechStackList,
+} from "@/lib/data/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +15,11 @@ export default async function EditProjectPage({
     params: Promise<{ id: string }>;
 }) {
     const { id } = await params;
-    const [project, projectsResult] = await Promise.all([
+    const [project, categories, techStackRows, roleRows] = await Promise.all([
         getAdminProjectById(id),
-        getAdminProjects(),
+        getAdminCategoriesList(),
+        getAdminTechStackList(),
+        getAdminRolesList(),
     ]);
 
     if (!project) {
@@ -24,7 +30,9 @@ export default async function EditProjectPage({
         <ProjectForm
             mode="edit"
             project={project}
-            technologies={collectTechnologies(projectsResult.projects)}
+            categories={categories}
+            technologies={techStackRows.map((item) => item.name)}
+            roles={roleRows.map((item) => item.name)}
         />
     );
 }

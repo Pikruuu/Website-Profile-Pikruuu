@@ -3,17 +3,56 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import {
+    STORAGE_BUCKET,
+    actionErrorMessage,
+    fieldErrorsFromZod,
+    getFormFile,
+    getOrCreateProfileId,
+    removeStorageFile,
+} from "@/lib/admin-helpers";
 import { requireAdminAction } from "@/lib/auth";
-import { SETTINGS_CACHE_TAG, SETTINGS_ID } from "@/lib/data/settings";
-import type { SettingsActionState } from "@/types/project";
+import { PROJECTS_CACHE_TAG } from "@/lib/data/projects";
+import {
+    CATEGORIES_CACHE_TAG,
+    ROLES_CACHE_TAG,
+    SETTINGS_CACHE_TAG,
+    TECH_STACK_CACHE_TAG,
+} from "@/lib/data/settings";
+import { slugify } from "@/lib/projects";
+import {
+    type ProjectKind,
+    type SettingsActionState,
+    type UploadedImage,
+} from "@/types/project";
 
-const BUCKET = "project-images";
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = [
     "image/png",
     "image/jpeg",
     "image/webp",
 ] as const;
+const UUID_PATTERN =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const optionalUrlSchema = z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null))
+    .refine(
+        (value) => value === null || /^https?:\/\/\S+$/i.test(value),
+        "URL must start with http:// or https://."
+    );
+
+const optionalShortText = (max: number) =>
+    z
+        .string()
+        .trim()
+        .max(max)
+        .optional()
+        .transform((value) => (value && value.length > 0 ? value : null));
 
 const aboutSchema = z.object({
     name: z
@@ -46,46 +85,12 @@ const aboutSchema = z.object({
         .trim()
         .min(10, "Summary must be at least 10 characters.")
         .max(1500, "Summary must be at most 1500 characters."),
+    github_url: optionalUrlSchema,
+    linkedin_url: optionalUrlSchema,
+    website_url: optionalUrlSchema,
+    availability_label: optionalShortText(120),
+    current_semester: optionalShortText(80),
 });
-
-const listSchema = z
-    .array(
-        z
-            .string()
-            .trim()
-            .min(1, "Technology name cannot be empty.")
-            .max(40, "Technology name must be at most 40 characters.")
-    )
-    .max(30, "Maximum of 30 technologies.");
-
-function normalizeTechnologies(values: string[]): string[] {
-    const seen = new Set<string>();
-
-    return values
-        .map((item) => item.trim())
-        .filter((item) => {
-            const key = item.toLowerCase();
-
-            if (!item || seen.has(key)) {
-                return false;
-            }
-
-            seen.add(key);
-            return true;
-        });
-}
-
-function errorMessage(error: unknown): string {
-    return error instanceof Error
-        ? error.message
-        : "An error occurred. Please try again.";
-}
-
-function getFile(formData: FormData, name: string): File | null {
-    const entry = formData.get(name);
-
-    return entry instanceof File && entry.size > 0 ? entry : null;
-}
 
 function validateImageFile(file: File | null, label: string): string | null {
     if (!file) {
@@ -103,65 +108,53 @@ function validateImageFile(file: File | null, label: string): string | null {
     return null;
 }
 
-interface UploadedFile {
-    path: string;
-    publicUrl: string;
-}
-
 async function uploadImage(
     supabase: SupabaseClient,
     file: File,
     prefix: string
-): Promise<UploadedFile> {
+): Promise<UploadedImage> {
     const rawExtension = file.name.split(".").pop()?.toLowerCase() ?? "png";
     const extension = ["png", "jpg", "jpeg", "webp"].includes(rawExtension)
         ? rawExtension
         : "png";
     const path = `${prefix}-${crypto.randomUUID()}.${extension}`;
 
-    const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-        contentType: file.type,
-        cacheControl: "31536000",
-        upsert: false,
-    });
+    const { error } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(path, file, {
+            contentType: file.type,
+            cacheControl: "31536000",
+            upsert: false,
+        });
 
     if (error) {
         throw new Error(`Failed to upload image: ${error.message}`);
     }
 
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path);
 
     return { path, publicUrl: data.publicUrl };
 }
 
-function getStoragePath(publicUrl: string | null): string | null {
-    if (!publicUrl) {
-        return null;
-    }
-
-    const marker = `/storage/v1/object/public/${BUCKET}/`;
-    const index = publicUrl.indexOf(marker);
-
-    if (index === -1) {
-        return null;
-    }
-
-    return decodeURIComponent(
-        publicUrl.slice(index + marker.length).split("?")[0] ?? ""
-    );
+function revalidateProfilePaths(): void {
+    revalidateTag(SETTINGS_CACHE_TAG, { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/cv");
+    revalidatePath("/admin");
 }
 
-async function removeImage(
-    supabase: SupabaseClient,
-    publicUrl: string | null
-): Promise<void> {
-    const path = getStoragePath(publicUrl);
-
-    if (!path) {
-        return;
-    }
-
-    await supabase.storage.from(BUCKET).remove([path]);
+function revalidateTaxonomyPaths(): void {
+    revalidateTag(TECH_STACK_CACHE_TAG, { expire: 0 });
+    revalidateTag(ROLES_CACHE_TAG, { expire: 0 });
+    revalidateTag(CATEGORIES_CACHE_TAG, { expire: 0 });
+    revalidateTag(PROJECTS_CACHE_TAG, { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/cv");
+    revalidatePath("/project");
+    revalidatePath("/admin");
+    revalidatePath("/admin/new");
 }
 
 export async function updateAboutAction(
@@ -175,35 +168,31 @@ export async function updateAboutAction(
         );
 
         if (!parsed.success) {
-            const result: Record<string, string[]> = {};
-
-            parsed.error.issues.forEach((issue) => {
-                const key = String(issue.path[0] ?? "form");
-                result[key] = [
-                    ...(result[key] ?? []),
-                    issue.message,
-                ];
-            });
-
             return {
                 status: "error",
                 message: "Please check the form again.",
-                fieldErrors: result,
+                fieldErrors: fieldErrorsFromZod(parsed.error),
             };
         }
 
-        const { error } = await supabase.from("site_settings").upsert(
-            {
-                id: SETTINGS_ID,
-                about_name: parsed.data.name,
-                about_nickname: parsed.data.nickname,
-                about_education: parsed.data.education,
-                about_location: parsed.data.location,
-                about_email: parsed.data.email,
-                about_summary: parsed.data.summary,
-            },
-            { onConflict: "id" }
-        );
+        const profileId = await getOrCreateProfileId(supabase);
+
+        const { error } = await supabase
+            .from("profile")
+            .update({
+                full_name: parsed.data.name,
+                nickname: parsed.data.nickname,
+                education: parsed.data.education,
+                location: parsed.data.location,
+                email: parsed.data.email,
+                summary: parsed.data.summary,
+                github_url: parsed.data.github_url,
+                linkedin_url: parsed.data.linkedin_url,
+                website_url: parsed.data.website_url,
+                availability_label: parsed.data.availability_label,
+                current_semester: parsed.data.current_semester,
+            })
+            .eq("id", profileId);
 
         if (error) {
             return {
@@ -213,19 +202,17 @@ export async function updateAboutAction(
             };
         }
 
-        revalidateTag(SETTINGS_CACHE_TAG, { expire: 0 });
-        revalidatePath("/about");
-        revalidatePath("/admin");
+        revalidateProfilePaths();
 
         return {
             status: "success",
-            message: "About updated successfully.",
+            message: "Profile updated successfully.",
             fieldErrors: {},
         };
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
@@ -237,7 +224,7 @@ export async function updateProfileImageAction(
 ): Promise<SettingsActionState> {
     try {
         const { supabase } = await requireAdminAction();
-        const profileFile = getFile(formData, "profile_image");
+        const profileFile = getFormFile(formData, "profile_image");
         const profileError = validateImageFile(profileFile, "Profile photo");
 
         if (profileError) {
@@ -256,10 +243,12 @@ export async function updateProfileImageAction(
             };
         }
 
+        const profileId = await getOrCreateProfileId(supabase);
+
         const { data: existing, error: existingError } = await supabase
-            .from("site_settings")
-            .select("profile_image_url")
-            .eq("id", SETTINGS_ID)
+            .from("profile")
+            .select("photo_url")
+            .eq("id", profileId)
             .maybeSingle();
 
         if (existingError) {
@@ -270,13 +259,10 @@ export async function updateProfileImageAction(
             };
         }
 
-        const existingProfile =
-            (existing?.profile_image_url as
-                | string
-                | null
-                | undefined) ?? null;
+        const existingPhoto =
+            (existing?.photo_url as string | null | undefined) ?? null;
 
-        let uploadedProfile: UploadedFile | null = null;
+        let uploadedProfile: UploadedImage;
 
         try {
             uploadedProfile = await uploadImage(
@@ -287,21 +273,18 @@ export async function updateProfileImageAction(
         } catch (error) {
             return {
                 status: "error",
-                message: errorMessage(error),
+                message: actionErrorMessage(error),
                 fieldErrors: {},
             };
         }
 
-        const { error } = await supabase.from("site_settings").upsert(
-            {
-                id: SETTINGS_ID,
-                profile_image_url: uploadedProfile.publicUrl,
-            },
-            { onConflict: "id" }
-        );
+        const { error } = await supabase
+            .from("profile")
+            .update({ photo_url: uploadedProfile.publicUrl })
+            .eq("id", profileId);
 
         if (error) {
-            await removeImage(supabase, uploadedProfile.publicUrl);
+            await removeStorageFile(supabase, uploadedProfile.publicUrl);
 
             return {
                 status: "error",
@@ -310,12 +293,8 @@ export async function updateProfileImageAction(
             };
         }
 
-        await removeImage(supabase, existingProfile);
-
-        revalidateTag(SETTINGS_CACHE_TAG, { expire: 0 });
-        revalidatePath("/");
-        revalidatePath("/about");
-        revalidatePath("/admin");
+        await removeStorageFile(supabase, existingPhoto);
+        revalidateProfilePaths();
 
         return {
             status: "success",
@@ -325,40 +304,51 @@ export async function updateProfileImageAction(
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
 }
 
-export async function updateTechnologiesAction(
-    technologies: string[]
+const taxonomyNameSchema = z
+    .string()
+    .trim()
+    .min(1, "Name cannot be empty.")
+    .max(50, "Name must be at most 50 characters.");
+
+export async function addTechStackItemAction(
+    name: string
 ): Promise<SettingsActionState> {
     try {
         const { supabase } = await requireAdminAction();
-        const list = listSchema.safeParse(
-            normalizeTechnologies(technologies)
-        );
+        const parsedName = taxonomyNameSchema.safeParse(name);
 
-        if (!list.success) {
-            const message =
-                list.error.issues[0]?.message ??
-                "Invalid technology list.";
-
+        if (!parsedName.success) {
+            const msg = parsedName.error.issues[0]?.message ?? "Invalid name.";
             return {
                 status: "error",
-                message,
-                fieldErrors: { technologies: [message] },
+                message: msg,
+                fieldErrors: { name: [msg] },
             };
         }
 
-        const { error } = await supabase.from("site_settings").upsert(
-            {
-                id: SETTINGS_ID,
-                technologies: list.data,
-            },
-            { onConflict: "id" }
-        );
+        const { data: dup } = await supabase
+            .from("tech_stack")
+            .select("id")
+            .ilike("name", parsedName.data)
+            .maybeSingle();
+
+        if (dup) {
+            return {
+                status: "error",
+                message: "This item already exists.",
+                fieldErrors: { name: ["This item already exists."] },
+            };
+        }
+
+        const { error } = await supabase.from("tech_stack").insert({
+            name: parsedName.data,
+        });
 
         if (error) {
             return {
@@ -368,22 +358,303 @@ export async function updateTechnologiesAction(
             };
         }
 
-        revalidateTag(SETTINGS_CACHE_TAG, { expire: 0 });
-        revalidatePath("/about");
-        revalidatePath("/admin");
+        revalidateTaxonomyPaths();
 
         return {
             status: "success",
-            message: "Changes saved automatically.",
+            message: "Added successfully.",
             fieldErrors: {},
         };
     } catch (error) {
         return {
             status: "error",
-            message: errorMessage(error),
+            message: actionErrorMessage(error),
             fieldErrors: {},
         };
     }
 }
 
+export async function deleteTechStackItemAction(
+    id: string
+): Promise<SettingsActionState> {
+    try {
+        const { supabase } = await requireAdminAction();
 
+        if (!UUID_PATTERN.test(id)) {
+            return {
+                status: "error",
+                message: "Invalid ID.",
+                fieldErrors: {},
+            };
+        }
+
+        const { error } = await supabase
+            .from("tech_stack")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            return {
+                status: "error",
+                message: error.message,
+                fieldErrors: {},
+            };
+        }
+
+        revalidateTaxonomyPaths();
+
+        return {
+            status: "success",
+            message: "Deleted successfully.",
+            fieldErrors: {},
+        };
+    } catch (error) {
+        return {
+            status: "error",
+            message: actionErrorMessage(error),
+            fieldErrors: {},
+        };
+    }
+}
+
+export async function addRoleItemAction(
+    name: string
+): Promise<SettingsActionState> {
+    try {
+        const { supabase } = await requireAdminAction();
+        const parsedName = taxonomyNameSchema.safeParse(name);
+
+        if (!parsedName.success) {
+            const msg = parsedName.error.issues[0]?.message ?? "Invalid role.";
+            return {
+                status: "error",
+                message: msg,
+                fieldErrors: { name: [msg] },
+            };
+        }
+
+        const { data: dup } = await supabase
+            .from("roles")
+            .select("id")
+            .ilike("name", parsedName.data)
+            .maybeSingle();
+
+        if (dup) {
+            return {
+                status: "error",
+                message: "This role already exists.",
+                fieldErrors: { name: ["This role already exists."] },
+            };
+        }
+
+        const { error } = await supabase.from("roles").insert({
+            name: parsedName.data,
+        });
+
+        if (error) {
+            return {
+                status: "error",
+                message: error.message,
+                fieldErrors: {},
+            };
+        }
+
+        revalidateTaxonomyPaths();
+
+        return {
+            status: "success",
+            message: "Role added successfully.",
+            fieldErrors: {},
+        };
+    } catch (error) {
+        return {
+            status: "error",
+            message: actionErrorMessage(error),
+            fieldErrors: {},
+        };
+    }
+}
+
+export async function deleteRoleItemAction(
+    id: string
+): Promise<SettingsActionState> {
+    try {
+        const { supabase } = await requireAdminAction();
+
+        if (!UUID_PATTERN.test(id)) {
+            return {
+                status: "error",
+                message: "Invalid ID.",
+                fieldErrors: {},
+            };
+        }
+
+        const { error } = await supabase.from("roles").delete().eq("id", id);
+
+        if (error) {
+            return {
+                status: "error",
+                message: error.message,
+                fieldErrors: {},
+            };
+        }
+
+        revalidateTaxonomyPaths();
+
+        return {
+            status: "success",
+            message: "Role deleted successfully.",
+            fieldErrors: {},
+        };
+    } catch (error) {
+        return {
+            status: "error",
+            message: actionErrorMessage(error),
+            fieldErrors: {},
+        };
+    }
+}
+
+const categoryLabelSchema = z
+    .string()
+    .trim()
+    .min(1, "Category name cannot be empty.")
+    .max(60, "Category name must be at most 60 characters.");
+
+export async function addCategoryItemAction(
+    label: string,
+    kind: ProjectKind,
+    usesTechStack: boolean
+): Promise<SettingsActionState> {
+    try {
+        const { supabase } = await requireAdminAction();
+        const parsedLabel = categoryLabelSchema.safeParse(label);
+
+        if (!parsedLabel.success) {
+            const msg =
+                parsedLabel.error.issues[0]?.message ??
+                "Invalid category name.";
+            return {
+                status: "error",
+                message: msg,
+                fieldErrors: { label: [msg] },
+            };
+        }
+
+        if (kind !== "project" && kind !== "publication") {
+            return {
+                status: "error",
+                message: "Invalid category kind.",
+                fieldErrors: {},
+            };
+        }
+
+        const slug = slugify(parsedLabel.data);
+
+        if (!slug) {
+            return {
+                status: "error",
+                message: "Category name must contain letters or numbers.",
+                fieldErrors: {
+                    label: ["Category name must contain letters or numbers."],
+                },
+            };
+        }
+
+        const { data: existing } = await supabase
+            .from("categories")
+            .select("id")
+            .or(`slug.eq.${slug},label.ilike.${parsedLabel.data}`)
+            .limit(1);
+
+        if (existing && existing.length > 0) {
+            return {
+                status: "error",
+                message: "This category already exists.",
+                fieldErrors: { label: ["This category already exists."] },
+            };
+        }
+
+        const { error } = await supabase.from("categories").insert({
+            slug,
+            label: parsedLabel.data,
+            kind,
+            uses_tech_stack: usesTechStack,
+            sort_order: 100,
+        });
+
+        if (error) {
+            return {
+                status: "error",
+                message: error.message,
+                fieldErrors: {},
+            };
+        }
+
+        revalidateTaxonomyPaths();
+
+        return {
+            status: "success",
+            message: "Category added successfully.",
+            fieldErrors: {},
+        };
+    } catch (error) {
+        return {
+            status: "error",
+            message: actionErrorMessage(error),
+            fieldErrors: {},
+        };
+    }
+}
+
+export async function deleteCategoryItemAction(
+    id: string
+): Promise<SettingsActionState> {
+    try {
+        const { supabase } = await requireAdminAction();
+
+        if (!UUID_PATTERN.test(id)) {
+            return {
+                status: "error",
+                message: "Invalid ID.",
+                fieldErrors: {},
+            };
+        }
+
+        const { error } = await supabase
+            .from("categories")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            if (error.code === "23503") {
+                return {
+                    status: "error",
+                    message:
+                        "Cannot delete category because it is used by existing projects.",
+                    fieldErrors: {},
+                };
+            }
+
+            return {
+                status: "error",
+                message: error.message,
+                fieldErrors: {},
+            };
+        }
+
+        revalidateTaxonomyPaths();
+
+        return {
+            status: "success",
+            message: "Category deleted successfully.",
+            fieldErrors: {},
+        };
+    } catch (error) {
+        return {
+            status: "error",
+            message: actionErrorMessage(error),
+            fieldErrors: {},
+        };
+    }
+}

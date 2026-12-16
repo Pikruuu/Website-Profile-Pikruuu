@@ -45,10 +45,10 @@ export default function Footer() {
     <footer className="bg-night text-cream-ink">
       {/* Mountain Horizon Wordmark Band */}
       <div
-        className="relative flex h-[210px] items-start justify-center overflow-hidden sm:h-[260px]"
+        className="relative flex h-[208px] items-start justify-center overflow-hidden sm:h-[256px]"
         style={{
           background:
-            "linear-gradient(180deg, #1D1814 0%, #2B2A4A 50%, #5A332A 100%)",
+            "linear-gradient(180deg, var(--night) 0%, #2a211c 55%, #3d281f 100%)",
         }}
       >
         <p
@@ -68,7 +68,7 @@ export default function Footer() {
               Fikri Al Fathoni
             </p>
             <p className="mt-3 max-w-xs text-[14px] leading-[1.5] text-cream-muted">
-              Computer vision, embedded IoT, and web software from Surabaya.
+              Computer vision, embedded IoT, and web software from Surabaya
             </p>
           </div>
 

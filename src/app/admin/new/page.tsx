@@ -1,16 +1,25 @@
 import ProjectForm from "@/components/admin/ProjectForm";
-import { getAdminProjects } from "@/lib/data/projects";
-import { collectTechnologies } from "@/lib/projects";
+import {
+    getAdminCategoriesList,
+    getAdminRolesList,
+    getAdminTechStackList,
+} from "@/lib/data/settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage() {
-    const { projects } = await getAdminProjects();
+    const [categories, techStackRows, roleRows] = await Promise.all([
+        getAdminCategoriesList(),
+        getAdminTechStackList(),
+        getAdminRolesList(),
+    ]);
 
     return (
         <ProjectForm
             mode="create"
-            technologies={collectTechnologies(projects)}
+            categories={categories}
+            technologies={techStackRows.map((item) => item.name)}
+            roles={roleRows.map((item) => item.name)}
         />
     );
 }

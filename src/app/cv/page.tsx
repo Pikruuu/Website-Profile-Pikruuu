@@ -5,7 +5,7 @@ import CvPrintButton from "@/components/CvPrintButton";
 import { getAboutContent } from "@/lib/about";
 import { getPortfolioData } from "@/lib/data/projects";
 import { getSiteSettings } from "@/lib/data/settings";
-import { getCategoryLabel, sortByProjectNature } from "@/lib/projects";
+import { sortByProjectNature } from "@/lib/projects";
 import type { CollectionItem } from "@/types/project";
 
 export const dynamic = "force-dynamic";
@@ -14,20 +14,6 @@ export const metadata: Metadata = {
     title: "CV — Muhammad Fikri Al Fathoni",
     description:
         "Curriculum Vitae Muhammad Fikri Al Fathoni, Information Technology student and developer.",
-};
-
-const CONTACT = {
-    website: "https://fikri.voxsight.id/",
-    github: "https://github.com/Pikruuu",
-    linkedin:
-        "https://linkedin.com/in/muhammad-fikri-al-fathoni-6ab0b529a",
-};
-
-const EDUCATION = {
-    school: "Telkom University",
-    program: "Bachelor of Information Technology",
-    period: "Semester 5",
-    location: "Surabaya, Indonesia",
 };
 
 function truncate(value: string, max = 320): string {
@@ -48,7 +34,7 @@ function ProjectEntry({ item }: { item: CollectionItem }) {
                         </span>
                     ) : null}
                     <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                        {getCategoryLabel(item.category)}
+                        {item.categoryLabel}
                     </span>
                 </div>
             </div>
@@ -57,6 +43,15 @@ function ProjectEntry({ item }: { item: CollectionItem }) {
             </p>
         </li>
     );
+}
+
+function formatLinkLabel(url: string, fallback: string): string {
+    try {
+        const parsed = new URL(url);
+        return `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+    } catch {
+        return fallback;
+    }
 }
 
 export default async function CvPage() {
@@ -108,29 +103,32 @@ export default async function CvPage() {
                             <li aria-hidden="true">•</li>
                             <li>
                                 <a
-                                    href={CONTACT.website}
+                                    href={about.websiteUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="hover:text-neutral-900"
                                 >
-                                    fikri.voxsight.id
+                                    {formatLinkLabel(
+                                        about.websiteUrl,
+                                        "Website"
+                                    )}
                                 </a>
                             </li>
                             <li aria-hidden="true">•</li>
                             <li>
                                 <a
-                                    href={CONTACT.github}
+                                    href={about.githubUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="hover:text-neutral-900"
                                 >
-                                    github.com/Pikruuu
+                                    {formatLinkLabel(about.githubUrl, "GitHub")}
                                 </a>
                             </li>
                             <li aria-hidden="true">•</li>
                             <li>
                                 <a
-                                    href={CONTACT.linkedin}
+                                    href={about.linkedinUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="hover:text-neutral-900"
@@ -170,16 +168,14 @@ export default async function CvPage() {
                         <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                             <div>
                                 <h3 className="text-[13px] font-semibold">
-                                    {EDUCATION.school}
+                                    {about.education}
                                 </h3>
                                 <p className="text-[12px] text-neutral-600">
-                                    {EDUCATION.program}
+                                    {about.currentSemester}
                                 </p>
                             </div>
                             <p className="text-right text-[11px] leading-relaxed text-neutral-500">
-                                {EDUCATION.period}
-                                <br />
-                                {EDUCATION.location}
+                                {about.location}, Indonesia
                             </p>
                         </div>
                     </section>
@@ -261,23 +257,23 @@ export default async function CvPage() {
                         </h2>
                         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-neutral-600">
                             <a
-                                href={CONTACT.website}
+                                href={about.websiteUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="hover:text-neutral-900"
                             >
-                                fikri.voxsight.id
+                                {formatLinkLabel(about.websiteUrl, "Website")}
                             </a>
                             <a
-                                href={CONTACT.github}
+                                href={about.githubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="hover:text-neutral-900"
                             >
-                                github.com/Pikruuu
+                                {formatLinkLabel(about.githubUrl, "GitHub")}
                             </a>
                             <a
-                                href={CONTACT.linkedin}
+                                href={about.linkedinUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="hover:text-neutral-900"
@@ -289,7 +285,7 @@ export default async function CvPage() {
                 </div>
 
                 <footer className="mt-8 border-t border-neutral-300 pt-3 text-[10px] uppercase tracking-[0.14em] text-neutral-500">
-                    Muhammad Fikri Al Fathoni · Surabaya, Indonesia
+                    {about.name} · {about.location}, Indonesia
                 </footer>
             </div>
         </main>

@@ -1,230 +1,131 @@
 "use client";
 
-import { useState } from "react";
-import type { TechnologyUsage } from "@/types/project";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { ArrowRightIcon } from "@/components/WayfarerPrimitives";
+import { getProjectPath } from "@/lib/projects";
+import type { UsageBreakdownItem, UsageProjectRef } from "@/types/project";
 
-interface TechMeta {
-  short: string;
-  title: string;
-  tag: string;
-  level: number;
-  count: number;
-  totalProjects: number;
-  projects: string[];
-  summary: string;
-  domain: string;
-  stack: string;
-  environment: string;
+function SkillProjectThumb({
+  src,
+  alt,
+  categoryLabel,
+}: {
+  src: string | null;
+  alt: string;
+  categoryLabel: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-line/80 bg-surface">
+      {!src || failed ? (
+        <div className="flex h-full w-full items-center justify-center bg-surface-2 px-4 text-center">
+          <span className="text-[12px] font-medium text-muted">
+            {categoryLabel}
+          </span>
+        </div>
+      ) : (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(max-width: 640px) 260px, 300px"
+          className="object-cover"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
 }
 
-const TECH_METADATA: Record<string, Partial<TechMeta>> = {
-  "computer vision": {
-    short: "CV",
-    title: "Computer Vision",
-    tag: "AI",
-    summary:
-      "Real-time object recognition and scene narration pipeline powering VoxSight AI Smart Glasses for visually impaired learners.",
-    domain: "AI & Vision",
-    stack: "Python, TensorFlow",
-    environment: "Raspberry Pi",
-  },
-  css: {
-    short: "CSS",
-    title: "CSS",
-    tag: "UI",
-    summary:
-      "Editorial layout systems, custom design tokens, responsive grids, and accessible focus-visible styling across web apps.",
-    domain: "Frontend",
-    stack: "CSS3, Grid, Flex",
-    environment: "Browser",
-  },
-  "next.js": {
-    short: "Next.js",
-    title: "Next.js",
-    tag: "Web",
-    summary:
-      "App Router full-stack applications with server components, server actions, dynamic metadata, and ISR caching.",
-    domain: "Full-stack",
-    stack: "React, TypeScript",
-    environment: "Node.js / Edge",
-  },
-  "node.js": {
-    short: "Node",
-    title: "Node.js",
-    tag: "API",
-    summary:
-      "Server-side APIs, validation pipelines, and build tooling connecting frontend clients to databases and storage.",
-    domain: "Backend",
-    stack: "Node, TypeScript",
-    environment: "Server",
-  },
-  node: {
-    short: "Node",
-    title: "Node.js",
-    tag: "API",
-    summary:
-      "Server-side APIs, validation pipelines, and build tooling connecting frontend clients to databases and storage.",
-    domain: "Backend",
-    stack: "Node, TypeScript",
-    environment: "Server",
-  },
-  python: {
-    short: "Python",
-    title: "Python",
-    tag: "ML",
-    summary:
-      "Primary language for machine learning, computer vision inference, edge device scripting, and data processing.",
-    domain: "AI & Data",
-    stack: "Python, OpenCV",
-    environment: "Linux / Pi",
-  },
-  "raspberry pi": {
-    short: "RPi",
-    title: "Raspberry Pi",
-    tag: "IoT",
-    summary:
-      "Edge computing hardware running camera capture, quantized inference, and audio feedback in wearable prototypes.",
-    domain: "IoT & Edge",
-    stack: "Raspberry Pi OS",
-    environment: "Embedded",
-  },
-  scss: {
-    short: "SCSS",
-    title: "SCSS",
-    tag: "Style",
-    summary:
-      "Modular Sass partials, mixins, and scalable theme variables for structured component styling.",
-    domain: "Frontend",
-    stack: "Sass / SCSS",
-    environment: "Web Build",
-  },
-  supabase: {
-    short: "Supabase",
-    title: "Supabase",
-    tag: "DB",
-    summary:
-      "Postgres database, row-level security, auth sessions, and media storage powering the portfolio CMS.",
-    domain: "Backend / DB",
-    stack: "Postgres, Auth",
-    environment: "Cloud",
-  },
-  "tailwind css": {
-    short: "Tailwind",
-    title: "Tailwind CSS",
-    tag: "CSS",
-    summary:
-      "Utility-first styling with custom theme variables for rapid, consistent, responsive interfaces.",
-    domain: "Frontend",
-    stack: "Tailwind v4",
-    environment: "PostCSS",
-  },
-  tailwind: {
-    short: "Tailwind",
-    title: "Tailwind CSS",
-    tag: "CSS",
-    summary:
-      "Utility-first styling with custom theme variables for rapid, consistent, responsive interfaces.",
-    domain: "Frontend",
-    stack: "Tailwind v4",
-    environment: "PostCSS",
-  },
-  tensorflow: {
-    short: "TensorFlow",
-    title: "TensorFlow",
-    tag: "DL",
-    summary:
-      "Training and optimizing lightweight neural networks and object detection models for real-time edge deployment.",
-    domain: "Deep Learning",
-    stack: "TF / TFLite",
-    environment: "Edge / GPU",
-  },
-  "vue.js": {
-    short: "Vue",
-    title: "Vue.js",
-    tag: "Web",
-    summary:
-      "Reactive component interfaces and single-page web dashboards with clean state composition.",
-    domain: "Frontend",
-    stack: "Vue 3, Vite",
-    environment: "Browser",
-  },
-  vue: {
-    short: "Vue",
-    title: "Vue.js",
-    tag: "Web",
-    summary:
-      "Reactive component interfaces and single-page web dashboards with clean state composition.",
-    domain: "Frontend",
-    stack: "Vue 3, Vite",
-    environment: "Browser",
-  },
-  typescript: {
-    short: "TS",
-    title: "TypeScript",
-    tag: "Code",
-    summary:
-      "Type-safe full-stack application logic, schema validation with Zod, and reliable UI components.",
-    domain: "Engineering",
-    stack: "TypeScript, Zod",
-    environment: "Full-stack",
-  },
-  react: {
-    short: "React",
-    title: "React",
-    tag: "UI",
-    summary:
-      "Component-driven user interfaces with server/client composition and accessible state transitions.",
-    domain: "Frontend",
-    stack: "React 19",
-    environment: "Browser / SSR",
-  },
-};
+function SkillProjectCard({ project }: { project: UsageProjectRef }) {
+  return (
+    <Link
+      href={getProjectPath(project.slug)}
+      className="group flex h-full w-[264px] shrink-0 snap-start flex-col justify-between gap-4 rounded-[16px] border border-line bg-surface-2/55 p-3 transition-colors duration-200 hover:border-accent hover:bg-surface-2 sm:w-[296px]"
+    >
+      <div className="flex flex-col gap-3">
+        <SkillProjectThumb
+          src={project.imageUrl}
+          alt={project.title}
+          categoryLabel={project.categoryLabel}
+        />
 
-function formatProjectList(projects: string[]): string {
-  if (projects.length === 0) {
-    return "Portfolio";
-  }
-  if (projects.length <= 2) {
-    return projects.join(", ");
-  }
-  return `${projects.slice(0, 2).join(", ")} +${projects.length - 2} more`;
-}
+        <div className="flex flex-col gap-1 px-1">
+          <h4 className="line-clamp-1 font-display text-[20px] font-normal leading-[1.2] tracking-[-0.015em] text-ink transition-colors group-hover:text-accent">
+            {project.title}
+          </h4>
+          <p className="truncate text-[13px] text-muted">
+            {project.categoryLabel} &nbsp;•&nbsp; {project.periodLabel}
+          </p>
+        </div>
+      </div>
 
-function resolveMeta(usage: TechnologyUsage): TechMeta {
-  const name = usage.name;
-  const key = name.trim().toLowerCase();
-  const preset = TECH_METADATA[key];
+      <div className="flex items-center justify-between gap-3 px-1 pt-1">
+        <div className="flex items-center gap-4">
+          <div className="flex flex-col">
+            <span className="text-[13px] font-semibold leading-tight text-ink">
+              {project.statusLabel}
+            </span>
+            <span className="text-[11px] text-muted">Status</span>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[13px] font-semibold leading-tight tabular-nums text-ink">
+              {project.techCount} {project.techCount === 1 ? "tool" : "tools"}
+            </span>
+            <span className="text-[11px] text-muted">Stack</span>
+          </div>
+        </div>
 
-  return {
-    short:
-      preset?.short ?? (name.length > 10 ? name.slice(0, 9).trim() : name),
-    title: preset?.title ?? name,
-    tag: preset?.tag ?? "Tech",
-    level: usage.percentage,
-    count: usage.count,
-    totalProjects: usage.totalProjects,
-    projects: usage.projects,
-    summary:
-      preset?.summary ??
-      `${name} used in ${usage.count} ${usage.count === 1 ? "project" : "projects"} across research prototypes, production web tools, and engineering builds.`,
-    domain: preset?.domain ?? "Engineering",
-    stack: preset?.stack ?? name,
-    environment: preset?.environment ?? "Production",
-  };
+        <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[12px] font-semibold text-canvas transition-colors duration-200 group-hover:bg-accent">
+          <span>See more</span>
+          <ArrowRightIcon size={13} />
+        </span>
+      </div>
+    </Link>
+  );
 }
 
 export default function ToolkitBoard({
-  technologies,
+  items,
+  kind = "skill",
 }: {
-  technologies: TechnologyUsage[];
+  items: UsageBreakdownItem[];
+  kind?: "skill" | "role";
 }) {
-  const items = technologies.map((tech) => resolveMeta(tech));
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const carouselRef = useRef<HTMLUListElement>(null);
   const active = items[selectedIndex] ?? items[0];
 
   if (!active) {
     return null;
   }
+
+  const isRole = kind === "role";
+  const categoryLabels = active.categories;
+  const selectedLabel = isRole ? "Selected role" : "Selected skill";
+  const relatedLabel = isRole ? "Tech used" : "Used with";
+  const projectsHeading = isRole
+    ? active.projects.length === 1
+      ? "Project in this role"
+      : `Projects in this role (${active.projects.length})`
+    : active.projects.length === 1
+      ? "Project using this skill"
+      : `Projects using this skill (${active.projects.length})`;
+
+  const selectItem = (idx: number) => {
+    setSelectedIndex(idx);
+    carouselRef.current?.scrollTo({ left: 0, behavior: "auto" });
+  };
+
+  const scrollProjects = (direction: "prev" | "next") => {
+    const container = carouselRef.current;
+    if (!container) return;
+    const distance = direction === "next" ? 312 : -312;
+    container.scrollBy({ left: distance, behavior: "smooth" });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -233,10 +134,10 @@ export default function ToolkitBoard({
         {items.map((item, idx) => {
           const isSelected = idx === selectedIndex;
           return (
-            <li key={`${item.title}-${idx}`}>
+            <li key={`${item.name}-${idx}`}>
               <button
                 type="button"
-                onClick={() => setSelectedIndex(idx)}
+                onClick={() => selectItem(idx)}
                 aria-pressed={isSelected}
                 className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border px-4 text-[13px] font-medium transition-colors ${
                   isSelected
@@ -244,13 +145,13 @@ export default function ToolkitBoard({
                     : "border-line bg-surface/60 text-ink-soft"
                 }`}
               >
-                <span className="truncate">{item.title}</span>
+                <span className="truncate">{item.name}</span>
                 <span
                   className={`shrink-0 text-[12px] tabular-nums ${
                     isSelected ? "font-semibold text-accent" : "text-muted"
                   }`}
                 >
-                  {item.level}%
+                  {item.percentage}%
                 </span>
               </button>
             </li>
@@ -260,16 +161,17 @@ export default function ToolkitBoard({
 
       {/* Desktop Standing Bar Chart Board */}
       <div className="hidden overflow-hidden rounded-[16px] border border-line bg-surface/40 md:block">
-        <div className="grid grid-cols-4 divide-x divide-line sm:grid-cols-6 lg:grid-cols-11">
+        <div className="flex divide-x divide-line overflow-x-auto">
           {items.map((item, idx) => {
             const isSelected = idx === selectedIndex;
             return (
               <button
-                key={`${item.title}-${idx}`}
+                key={`${item.name}-${idx}`}
                 type="button"
-                onClick={() => setSelectedIndex(idx)}
+                title={item.name}
+                onClick={() => selectItem(idx)}
                 aria-pressed={isSelected}
-                className={`group flex h-[236px] cursor-pointer flex-col items-center justify-between px-2 py-4 transition-colors duration-200 ${
+                className={`group flex h-[216px] min-w-[84px] flex-1 cursor-pointer flex-col items-center justify-between px-2 py-4 transition-colors duration-200 ${
                   isSelected ? "bg-surface" : "hover:bg-surface/70"
                 }`}
               >
@@ -278,78 +180,105 @@ export default function ToolkitBoard({
                     isSelected ? "text-accent" : "text-ink"
                   }`}
                 >
-                  {item.level}%
+                  {item.percentage}%
                 </span>
 
-                <div className="flex h-[118px] w-5 items-end overflow-hidden rounded-[4px] bg-surface-2">
+                <div className="flex h-[120px] w-5 items-end overflow-hidden rounded-[4px] bg-surface-2">
                   <span
-                    className={`block w-full transition-[background-color,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`block h-full w-full origin-bottom transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isSelected
                         ? "bg-accent"
                         : "bg-muted/80 group-hover:bg-ink-soft"
                     }`}
-                    style={{ height: `${item.level}%` }}
+                    style={{ transform: `scaleY(${item.percentage / 100})` }}
                   />
                 </div>
 
-                <div className="flex flex-col items-center gap-0.5 text-center">
-                  <span className="max-w-full truncate text-[13px] font-semibold text-ink">
-                    {item.short}
-                  </span>
-                  <span className="text-[12px] text-muted">{item.tag}</span>
-                </div>
+                <span className="max-w-full truncate text-center text-[13px] font-semibold text-ink">
+                  {item.name}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Selected Technology Detail Card */}
-      <div className="grid grid-cols-1 items-center gap-6 rounded-[16px] border border-line bg-surface p-6 shadow-control lg:grid-cols-12 lg:gap-10 lg:p-8">
-        <div className="flex flex-col gap-2 lg:col-span-5">
-          <p className="text-[13px] font-medium tabular-nums text-accent">
-            Selected skill &nbsp;•&nbsp; {active.level}% ({active.count} of{" "}
-            {active.totalProjects}{" "}
-            {active.totalProjects === 1 ? "project" : "projects"})
-          </p>
-          <h3 className="font-display text-[clamp(1.85rem,3vw,2.75rem)] font-normal leading-[1.12] tracking-[-0.02em] text-ink">
-            {active.title}
-          </h3>
-        </div>
+      {/* Selected Detail Card + Horizontal Scrollable Projects */}
+      <div className="flex flex-col gap-6 rounded-[16px] border border-line bg-surface p-6 shadow-control lg:p-8">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
+          <div className="flex flex-col gap-2 lg:col-span-5">
+            <p className="text-[13px] font-medium tabular-nums text-accent">
+              {selectedLabel} &nbsp;•&nbsp; {active.percentage}% ({active.count}{" "}
+              of {active.totalProjects}{" "}
+              {active.totalProjects === 1 ? "project" : "projects"})
+            </p>
+            <h3 className="font-display text-[clamp(1.85rem,3vw,2.75rem)] font-normal leading-[1.12] tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">
+              {active.name}
+            </h3>
+          </div>
 
-        <div className="flex flex-col gap-5 lg:col-span-7">
-          <p className="text-[15px] leading-[1.6] text-ink-soft">
-            {active.summary}
-          </p>
-          <div className="h-px w-full bg-line" />
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:col-span-7">
             <div>
-              <dt className="text-[12px] font-medium text-muted">Domain</dt>
+              <dt className="text-[12px] font-medium text-muted">
+                {categoryLabels.length === 1 ? "Category" : "Categories"}
+              </dt>
               <dd className="mt-1 text-[14px] font-semibold text-ink">
-                {active.domain}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[12px] font-medium text-muted">Stack</dt>
-              <dd className="mt-1 text-[14px] font-semibold text-ink">
-                {active.stack}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[12px] font-medium text-muted">Target</dt>
-              <dd className="mt-1 text-[14px] font-semibold text-ink">
-                {active.environment}
+                {categoryLabels.length > 0 ? categoryLabels.join(", ") : "—"}
               </dd>
             </div>
             <div>
               <dt className="text-[12px] font-medium text-muted">
-                {active.projects.length === 1 ? "Project" : "Projects"}
+                {relatedLabel}
               </dt>
-              <dd className="mt-1 text-[14px] font-semibold text-ink">
-                {formatProjectList(active.projects)}
+              <dd className="mt-1 text-[14px] font-semibold text-ink [overflow-wrap:anywhere]">
+                {active.relatedItems.length > 0
+                  ? active.relatedItems.join(", ")
+                  : "—"}
               </dd>
             </div>
           </dl>
+        </div>
+
+        <div className="h-px w-full bg-line" />
+
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-[12px] font-medium text-muted">
+              {projectsHeading}
+            </p>
+
+            {active.projects.length > 1 ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => scrollProjects("prev")}
+                  aria-label="Scroll projects left"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2/70 text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ArrowRightIcon size={14} className="rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollProjects("next")}
+                  aria-label="Scroll projects right"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2/70 text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ArrowRightIcon size={14} />
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <ul
+            ref={carouselRef}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+          >
+            {active.projects.map((project) => (
+              <li key={project.id} className="shrink-0">
+                <SkillProjectCard project={project} />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>

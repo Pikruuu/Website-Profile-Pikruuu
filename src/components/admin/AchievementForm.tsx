@@ -116,7 +116,7 @@ export default function AchievementForm({
         <p className="max-w-md text-[14px] leading-relaxed text-cms-ink-soft">
           {mode === "edit"
             ? "Update the achievement details. The old certificate is automatically replaced if you upload a new file."
-            : "Add a title, description, team members, and upload a certificate in PDF format."}
+            : "Add a title, description, date, team members, and upload a certificate in PDF format."}
         </p>
       </div>
 
@@ -147,6 +147,43 @@ export default function AchievementForm({
             ) : null}
           </label>
 
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>Achieved date</span>
+            <input
+              className={fieldClass}
+              type="date"
+              name="achieved_at"
+              defaultValue={achievement?.achieved_at ?? ""}
+            />
+            <span className={hintClass}>
+              Used to sort and display the award year.
+            </span>
+            {fieldError("achieved_at") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("achieved_at")}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className={labelClass}>Team members / partners</span>
+            <input
+              className={fieldClass}
+              name="members"
+              defaultValue={achievement?.members.join(", ") ?? ""}
+              maxLength={1500}
+              placeholder="Name 1, Name 2, Name 3"
+            />
+            <span className={hintClass}>
+              Separate with commas. Leave empty if individual.
+            </span>
+            {fieldError("members") ? (
+              <span className="text-[12px] text-cms-danger">
+                {fieldError("members")}
+              </span>
+            ) : null}
+          </label>
+
           <label className="flex flex-col gap-1.5 sm:col-span-2">
             <span className={labelClass}>Description</span>
             <textarea
@@ -160,25 +197,6 @@ export default function AchievementForm({
             {fieldError("description") ? (
               <span className="text-[12px] text-cms-danger">
                 {fieldError("description")}
-              </span>
-            ) : null}
-          </label>
-
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
-            <span className={labelClass}>Team members / partners</span>
-            <input
-              className={fieldClass}
-              name="team_members"
-              defaultValue={achievement?.team_members.join(", ")}
-              maxLength={1500}
-              placeholder="Name 1, Name 2, Name 3"
-            />
-            <span className={hintClass}>
-              Separate with commas. Leave empty if individual.
-            </span>
-            {fieldError("team_members") ? (
-              <span className="text-[12px] text-cms-danger">
-                {fieldError("team_members")}
               </span>
             ) : null}
           </label>
